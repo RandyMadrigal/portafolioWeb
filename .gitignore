@@ -1,0 +1,44 @@
+# Dependencias
+node_modules/
+
+# Build
+dist/
+*.local
+
+# Variables de entorno (la plantilla sí se sube)
+.env
+.env.*
+!.envExample
+
+# Vercel
+.vercel/
+
+# Supabase (solo archivos temporales de la CLI)
+supabase/.temp/
+supabase/.branches/
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude (cualquier archivo de Claude queda fuera del repo)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+
+github/
+design/

@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+/* Modo oscuro controlado por la clase .dark en <html>, no por prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme static {
+  --color-paper: #f6f8fb;
+  --color-grid: #d9e3f0;
+  --color-ink: #1f2a44;
+  --color-soft: #5a6782;
+  --color-card: #ffffff;
+  --color-hl: #ffe45c;
+  --color-red: #e5484d;
+  --color-green: #3ba776;
+
+  --font-marker: 'Permanent Marker', cursive;
+  --font-daughter: 'Architects Daughter', cursive;
+}
+
+.dark {
+  --color-paper: #1b2433;
+  --color-grid: #26324a;
+  --color-ink: #edebe4;
+  --color-soft: #a9b3c7;
+  --color-card: #222d40;
+  --color-hl: #e8c547;
+  --color-red: #ff8a8f;
+  --color-green: #7fd6a6;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse 800px 600px at 0% 0%, rgb(237 235 228 / 4%), transparent 60%),
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    28px 28px,
+    28px 28px;
+  background-repeat: no-repeat, repeat, repeat;
+}

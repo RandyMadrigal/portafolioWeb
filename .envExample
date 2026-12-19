@@ -1,0 +1,8 @@
+# URL del proyecto de Supabase (Settings → API → Project URL)
+VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
+
+# Clave pública "anon" de Supabase (Settings → API). Nunca la service_role.
+VITE_SUPABASE_ANON_KEY=
+
+# Número de WhatsApp en formato internacional, sin + ni espacios (ej.: 18095550123)
+VITE_WHATSAPP_NUMBER=

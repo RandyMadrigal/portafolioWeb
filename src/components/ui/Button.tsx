@@ -22,6 +22,8 @@ interface ButtonProps {
   children: ReactNode
   /** Si se da, el botón navega con React Router en vez de disparar onClick. */
   to?: string
+  /** Si se da, el botón es un enlace externo que abre en otra pestaña. */
+  href?: string
   onClick?: () => void
   type?: ButtonHTMLAttributes<HTMLButtonElement>['type']
   className?: string
@@ -32,6 +34,7 @@ export function Button({
   variant = 'primary',
   children,
   to,
+  href,
   onClick,
   type = 'button',
   className,
@@ -82,6 +85,21 @@ export function Button({
       <Link to={to} className={sharedClassName} style={sharedStyle} {...sharedHandlers}>
         {content}
       </Link>
+    )
+  }
+
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className={sharedClassName}
+        style={sharedStyle}
+        {...sharedHandlers}
+      >
+        {content}
+      </a>
     )
   }
 

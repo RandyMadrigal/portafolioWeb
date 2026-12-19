@@ -6,6 +6,8 @@ import { RoughBox } from '../components/ui/RoughBox'
 import { RoughDiamond } from '../components/ui/RoughDiamond'
 import { RoughOval } from '../components/ui/RoughOval'
 import { PROFILE } from '../data/profile'
+import { ContactSection } from '../features/home/components/ContactSection'
+import { SkillsSection } from '../features/home/components/SkillsSection'
 import { FeaturedProjectsSection } from '../features/projects/components/FeaturedProjectsSection'
 
 function Home() {
@@ -85,6 +87,8 @@ function Home() {
       </section>
 
       <FeaturedProjectsSection />
+      <SkillsSection />
+      <ContactSection />
     </div>
   )
 }

@@ -14,7 +14,7 @@ function App() {
   return (
     <div className="flex min-h-screen flex-col text-ink">
       <Navbar />
-      <main className="mx-auto w-full max-w-285 flex-1 px-5 py-10 lg:px-17.5">
+      <main className="mx-auto w-full max-w-285 flex-1 px-5 py-6 lg:px-17.5">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/proyectos" element={<ProjectsPage />} />

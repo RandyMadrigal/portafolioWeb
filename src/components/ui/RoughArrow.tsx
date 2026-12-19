@@ -8,11 +8,12 @@ interface RoughArrowProps {
   id: string
   /** "down" para los flujos que pasan a verticales por debajo de md (ver reglas responsive). */
   direction?: 'right' | 'down'
+  color?: 'red' | 'ink'
   /** Debe fijar ancho y alto (p. ej. "h-10 w-10"): el componente no trae un tamaño por defecto. */
   className: string
 }
 
-export function RoughArrow({ id, direction = 'right', className }: RoughArrowProps) {
+export function RoughArrow({ id, direction = 'right', color = 'red', className }: RoughArrowProps) {
   const seed = useMemo(() => seedFromId(id), [id])
 
   const draw = useCallback(
@@ -20,7 +21,7 @@ export function RoughArrow({ id, direction = 'right', className }: RoughArrowPro
       const options = {
         ...ROUGH_BASE_OPTIONS,
         seed,
-        stroke: getThemeColor('red'),
+        stroke: getThemeColor(color),
         strokeWidth: STROKE_WIDTH.arrow,
       }
       const margin = STROKE_WIDTH.arrow * 2
@@ -46,7 +47,7 @@ export function RoughArrow({ id, direction = 'right', className }: RoughArrowPro
         )
       }
     },
-    [seed, direction],
+    [seed, direction, color],
   )
 
   const svgRef = useRoughShape(draw)

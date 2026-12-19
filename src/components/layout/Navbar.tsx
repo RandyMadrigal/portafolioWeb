@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
+import { Highlight } from '../ui/Highlight'
 import { HamburgerIcon } from './HamburgerIcon'
 import { MobileMenu, type NavLinkItem } from './MobileMenu'
 import { ThemeToggle } from './ThemeToggle'
@@ -8,6 +9,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { to: '/', label: 'Inicio' },
   { to: '/proyectos', label: 'Proyectos' },
   { to: '/sobre-mi', label: 'Sobre mí' },
+  { to: '/#contacto', label: 'Contacto' },
 ]
 
 export function Navbar() {
@@ -21,20 +23,21 @@ export function Navbar() {
         </NavLink>
 
         <nav className="hidden items-center gap-6 md:flex" aria-label="Principal">
-          {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === '/'}
-              className={({ isActive }) =>
-                `font-daughter flex min-h-11 items-center text-lg underline-offset-4 ${
-                  isActive ? 'text-red underline' : 'text-ink hover:text-red'
-                }`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isHashLink = link.to.includes('#')
+            return (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className="font-daughter text-ink hover:text-red flex min-h-11 items-center text-lg"
+              >
+                {({ isActive }) =>
+                  isActive && !isHashLink ? <Highlight>{link.label}</Highlight> : link.label
+                }
+              </NavLink>
+            )
+          })}
         </nav>
 
         <div className="flex items-center gap-2">

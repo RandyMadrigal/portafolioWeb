@@ -1,3 +1,4 @@
+import { renderWithHighlight } from './Highlight'
 import { RoughBox } from './RoughBox'
 
 const INDENT_PX_PER_LEVEL = 20
@@ -11,20 +12,9 @@ interface PseudocodeBlockProps {
   code: string
   /** Una palabra o frase exacta que se resalta con el color `hl` (como máximo una por bloque). */
   highlight?: string
+  /** "compact" = texto más chico, para notas flotantes pequeñas (p. ej. junto al hero). */
+  size?: 'default' | 'compact'
   className?: string
-}
-
-function renderLineWithHighlight(line: string, highlight?: string) {
-  if (!highlight || !line.includes(highlight)) return line
-
-  const [before, after] = line.split(highlight)
-  return (
-    <>
-      {before}
-      <span className="decoration-hl underline decoration-4 underline-offset-4">{highlight}</span>
-      {after}
-    </>
-  )
 }
 
 export function PseudocodeBlock({
@@ -32,24 +22,27 @@ export function PseudocodeBlock({
   filename,
   code,
   highlight,
+  size = 'default',
   className,
 }: PseudocodeBlockProps) {
   const lines = code.split('\n')
+  const codeTextSize = size === 'compact' ? 'text-md' : 'text-[17px]'
+  const padding = size === 'compact' ? 'p-3' : 'p-4'
 
   return (
     <RoughBox
       id={id}
       className={className}
-      contentClassName="flex h-full flex-col gap-2 p-4 text-left"
+      contentClassName={`flex h-full flex-col ${padding} text-left`}
     >
       <p className="font-marker text-red text-sm">{filename}</p>
-      <div className="font-daughter flex flex-col gap-1 text-[17px] leading-relaxed">
+      <div className={`font-daughter flex flex-col leading-relaxed ${codeTextSize}`}>
         {lines.map((line, index) => {
           const leadingSpaces = line.match(/^ */)?.[0].length ?? 0
           const level = Math.floor(leadingSpaces / SPACES_PER_INDENT_LEVEL)
           return (
             <p key={index} style={{ paddingLeft: level * INDENT_PX_PER_LEVEL }}>
-              {renderLineWithHighlight(line.trim(), highlight)}
+              {renderWithHighlight(line.trim(), highlight)}
             </p>
           )
         })}

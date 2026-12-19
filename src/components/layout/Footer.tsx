@@ -4,8 +4,8 @@ const CURRENT_YEAR = new Date().getFullYear()
 
 export function Footer() {
   return (
-    <footer className="mt-20">
-      <div className="mx-auto flex max-w-285 flex-col items-center gap-3 px-5 py-8 text-center lg:px-17.5">
+    <footer className="mt-10">
+      <div className="mx-auto flex max-w-285 flex-col items-center gap-3 px-5 py-6 text-center lg:px-17.5">
         <p className="font-daughter text-soft text-sm">© {CURRENT_YEAR} Randy Madrigal</p>
         <nav className="flex gap-4" aria-label="Pie de página">
           <NavLink

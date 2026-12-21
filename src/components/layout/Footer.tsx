@@ -11,13 +11,13 @@ export function Footer() {
           <NavLink
             to="/"
             end
-            className="font-daughter decoration-red flex min-h-11 items-center underline underline-offset-4"
+            className="font-daughter decoration-red focus-ring flex min-h-11 items-center underline underline-offset-4"
           >
             Inicio
           </NavLink>
           <NavLink
             to="/sobre-mi"
-            className="font-daughter decoration-red flex min-h-11 items-center underline underline-offset-4"
+            className="font-daughter decoration-red focus-ring flex min-h-11 items-center underline underline-offset-4"
           >
             Sobre mí
           </NavLink>

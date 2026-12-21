@@ -35,7 +35,8 @@ export function PseudocodeBlock({
       className={className}
       contentClassName={`flex h-full flex-col ${padding} text-left`}
     >
-      <p className="font-marker text-red text-sm">{filename}</p>
+      {/* Marker rojo a 14px no llega a 4.5:1 de contraste (regla de "Colores"): se deja en ink. */}
+      <p className="font-marker text-ink text-sm">{filename}</p>
       <div className={`font-daughter flex flex-col leading-relaxed ${codeTextSize}`}>
         {lines.map((line, index) => {
           const leadingSpaces = line.match(/^ */)?.[0].length ?? 0

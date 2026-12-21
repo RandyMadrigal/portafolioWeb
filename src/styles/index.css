@@ -48,3 +48,13 @@ body {
     28px 28px;
   background-repeat: no-repeat, repeat, repeat;
 }
+
+/* Foco de teclado único para todo el sitio: contorno discontinuo rojo, siempre visible. */
+@utility focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px dashed var(--color-red);
+    outline-offset: 4px;
+  }
+}

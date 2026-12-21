@@ -6,6 +6,7 @@ import { RoughBox } from '../../../components/ui/RoughBox'
 import { RoughDiamond } from '../../../components/ui/RoughDiamond'
 import { SectionTitle } from '../../../components/ui/SectionTitle'
 import { PROFILE } from '../../../data/profile'
+import { useInView } from '../../../hooks/useInView'
 import { useFeaturedProjects } from '../hooks/useFeaturedProjects'
 import { FeaturedProjectsSkeletonCard } from './FeaturedProjectsSkeletonCard'
 import { ProjectCard } from './ProjectCard'
@@ -14,9 +15,16 @@ const SKELETON_COUNT = 4
 
 export function FeaturedProjectsSection() {
   const { data: projects, isLoading, isError, refetch } = useFeaturedProjects()
+  const { ref, isInView } = useInView<HTMLElement>()
 
   return (
-    <section id="proyectos-destacados" className="flex flex-col gap-8">
+    <section
+      id="proyectos-destacados"
+      ref={ref}
+      className={`flex flex-col gap-8 transition-all duration-300 ${
+        isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+      }`}
+    >
       <SectionTitle>Proyectos destacados</SectionTitle>
 
       <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-center lg:gap-10">
@@ -62,7 +70,10 @@ export function FeaturedProjectsSection() {
           {!isLoading && !isError && projects?.length === 0 && (
             <p className="font-daughter sm:col-span-2">
               Todavía no hay proyectos destacados.{' '}
-              <Link to="/proyectos" className="decoration-red underline underline-offset-4">
+              <Link
+                to="/proyectos"
+                className="decoration-red focus-ring underline underline-offset-4"
+              >
                 Ver todos los proyectos
               </Link>
               .

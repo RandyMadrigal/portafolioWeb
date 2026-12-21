@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { RoughBox } from '../../../components/ui/RoughBox'
 import { Tag } from '../../../components/ui/Tag'
+import { getMediaUrl } from '../../../lib/storage'
 import type { Project } from '../types'
 
 const MAX_VISIBLE_TAGS = 3
@@ -11,6 +12,7 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const visibleTags = project.technologies.slice(0, MAX_VISIBLE_TAGS)
+  const imageUrl = getMediaUrl(project.image_path)
 
   return (
     <RoughBox
@@ -18,9 +20,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
       className="h-full w-full"
       contentClassName="flex h-full flex-col gap-3 p-4 text-left"
     >
-      {project.imagePath ? (
+      {imageUrl ? (
         <img
-          src={project.imagePath}
+          src={imageUrl}
           alt={project.name}
           loading="lazy"
           className="border-ink aspect-[1200/630] w-full border-2 object-cover"
@@ -32,7 +34,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
       )}
 
       <h3 className="font-marker text-2xl">
-        <Link to={`/proyectos/${project.slug}`} className="hover:text-red">
+        <Link to={`/proyectos/${project.slug}`} className="focus-ring hover:text-red">
           {project.name}
         </Link>
       </h3>
@@ -51,7 +53,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             href={project.demo}
             target="_blank"
             rel="noreferrer"
-            className="decoration-red flex min-h-11 items-center underline underline-offset-4"
+            className="decoration-red focus-ring flex min-h-11 items-center underline underline-offset-4"
           >
             Ver demo
           </a>
@@ -60,7 +62,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           href={`https://github.com/RandyMadrigal/${project.repo}`}
           target="_blank"
           rel="noreferrer"
-          className="decoration-red flex min-h-11 items-center underline underline-offset-4"
+          className="decoration-red focus-ring flex min-h-11 items-center underline underline-offset-4"
         >
           Ver código
         </a>

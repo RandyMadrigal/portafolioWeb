@@ -9,7 +9,6 @@ const NAV_LINKS: NavLinkItem[] = [
   { to: '/', label: 'Inicio' },
   { to: '/proyectos', label: 'Proyectos' },
   { to: '/sobre-mi', label: 'Sobre mí' },
-  { to: '/#contacto', label: 'Contacto' },
 ]
 
 export function Navbar() {
@@ -18,33 +17,32 @@ export function Navbar() {
   return (
     <header>
       <div className="mx-auto flex max-w-285 items-center justify-between gap-4 px-5 py-4 lg:px-17.5">
-        <NavLink to="/" className="font-marker text-xl" onClick={() => setIsMenuOpen(false)}>
+        <NavLink
+          to="/"
+          className="focus-ring font-marker text-xl"
+          onClick={() => setIsMenuOpen(false)}
+        >
           Randy Madrigal
         </NavLink>
 
         <nav className="hidden items-center gap-6 md:flex" aria-label="Principal">
-          {NAV_LINKS.map((link) => {
-            const isHashLink = link.to.includes('#')
-            return (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className="font-daughter text-ink hover:text-red flex min-h-11 items-center text-lg"
-              >
-                {({ isActive }) =>
-                  isActive && !isHashLink ? <Highlight>{link.label}</Highlight> : link.label
-                }
-              </NavLink>
-            )
-          })}
+          {NAV_LINKS.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              className="font-daughter text-ink hover:text-red focus-ring flex min-h-11 items-center text-lg"
+            >
+              {({ isActive }) => (isActive ? <Highlight>{link.label}</Highlight> : link.label)}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-red focus-visible:outline-offset-4 md:hidden"
+            className="focus-ring flex h-11 w-11 items-center justify-center md:hidden"
             aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen((open) => !open)}

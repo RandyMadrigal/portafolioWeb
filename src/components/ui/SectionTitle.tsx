@@ -7,7 +7,7 @@ interface SectionTitleProps {
 export function SectionTitle({ children, id, className }: SectionTitleProps) {
   return (
     <div className={`inline-block ${className ?? ''}`}>
-      <h2 id={id} className="font-marker text-4xl">
+      <h2 id={id} className="font-marker text-3xl md:text-[40px]">
         {children}
       </h2>
       <svg

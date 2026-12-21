@@ -67,7 +67,7 @@ export function Button({
 
   const svgRef = useRoughShape(draw)
 
-  const sharedClassName = `font-daughter relative inline-flex min-h-11 items-center justify-center px-6.5 py-3 text-[21px] outline-none transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-red focus-visible:outline-offset-4 ${className ?? ''}`
+  const sharedClassName = `font-daughter focus-ring relative inline-flex min-h-11 items-center justify-center px-6.5 py-3 text-[21px] transition-[filter] hover:brightness-95 ${className ?? ''}`
   const sharedStyle = variant === 'primary' ? { color: HL_TEXT_COLOR } : undefined
   const sharedHandlers = {
     onMouseEnter: () => setIsHovered(true),

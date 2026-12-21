@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 
-const VIEW_THRESHOLD = 0.2
-const VIEW_ROOT_MARGIN = '0px 0px -10% 0px'
+/**
+ * Umbral 0: basta con que una parte del elemento toque la pantalla.
+ *
+ * No se usa el 20 % que menciona el diseño porque ese porcentaje se mide contra
+ * la altura del ELEMENTO, no de la ventana: una sección de 1188 px en una
+ * ventana de 702 px baja del 20 % cuando todavía se ven 247 px de ella, se
+ * oculta a medio camino y, como al ocultarse se desplaza 16 px, vuelve a cruzar
+ * el umbral y entra en un parpadeo infinito.
+ */
+const VIEW_THRESHOLD = 0
+/** Margen negativo abajo: el elemento aparece un poco después de asomar. */
+const VIEW_ROOT_MARGIN = '0px 0px -12% 0px'
 
 /**
  * Hook único de aparición/desaparición al hacer scroll ("scroll reveal

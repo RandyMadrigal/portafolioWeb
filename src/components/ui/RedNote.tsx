@@ -8,7 +8,7 @@ interface RedNoteProps {
 export function RedNote({ children, rotation = -3, className }: RedNoteProps) {
   return (
     <p
-      className={`font-marker text-red inline-block text-lg ${className ?? ''}`}
+      className={`font-marker text-red inline-block text-[19px] ${className ?? ''}`}
       style={{ transform: `rotate(${rotation}deg)` }}
     >
       {children}

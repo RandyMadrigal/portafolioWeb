@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
 import { RoughBox } from '../../../components/ui/RoughBox'
+import { EnlaceAlDetalle } from './EnlaceAlDetalle'
 import { repoUrl } from '../../../lib/github'
 import type { Project } from '../../../types/project'
 
@@ -32,12 +32,11 @@ export function PracticeProjectCard({ project }: PracticeProjectCardProps) {
       contentClassName="flex h-full flex-col gap-1 p-4 text-left"
     >
       <h3 className="font-marker text-xl wrap-anywhere">
-        <Link
-          to={`/proyectos/${project.slug}`}
-          className="focus-ring hover:text-red flex min-h-11 items-center"
-        >
-          {project.name}
-        </Link>
+        <EnlaceAlDetalle
+          slug={project.slug}
+          nombre={project.name}
+          className="flex min-h-11 items-center"
+        />
       </h3>
 
       {/* El panel admite 160 caracteres: tres líneas bastan para casi todos y

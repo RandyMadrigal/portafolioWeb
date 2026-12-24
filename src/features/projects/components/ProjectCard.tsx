@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { EnlaceAlDetalle } from './EnlaceAlDetalle'
 import { Button } from '../../../components/ui/Button'
 import { RoughBox } from '../../../components/ui/RoughBox'
 import { Tag } from '../../../components/ui/Tag'
@@ -42,34 +43,48 @@ export function ProjectCard({ project, layout = 'vertical' }: ProjectCardProps) 
       className="h-full w-full"
       contentClassName={`flex h-full flex-col gap-3 p-4 text-left ${config.box}`}
     >
-      {/* `16/11` y no `1200/630`: las capturas reales miden entre 1.45 y 1.48,
-          así que con el marco anterior `object-cover` recortaba casi una cuarta
-          parte del alto. */}
-      {imageUrl ? (
-        <img
-          src={imageUrl}
-          alt={project.name}
-          loading="lazy"
-          className={`border-ink aspect-[16/11] border-2 object-cover ${config.media}`}
-        />
-      ) : (
-        <div
-          className={`border-soft text-soft font-marker flex aspect-[16/11] items-center justify-center border-2 border-dashed text-center text-sm ${config.media}`}
-        >
-          sin captura
-        </div>
-      )}
+      {/*
+        La captura lleva al mismo sitio que el nombre: es lo más grande de la
+        tarjeta y lo primero que se toca en un móvil.
+
+        Va `aria-hidden` y fuera del orden de foco a propósito. El enlace del
+        nombre ya dice a dónde lleva; dos enlaces al mismo destino obligarían a
+        tabular dos veces y un lector de pantalla los anunciaría repetidos. Así
+        el ratón y el dedo ganan un destino, y el teclado no pierde nada.
+
+        `16/11` y no `1200/630`: las capturas reales miden entre 1.45 y 1.48,
+        así que con el marco anterior `object-cover` recortaba casi una cuarta
+        parte del alto.
+      */}
+      <Link
+        to={`/proyectos/${project.slug}`}
+        aria-hidden="true"
+        tabIndex={-1}
+        className={`block ${config.media}`}
+      >
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={project.name}
+            loading="lazy"
+            className="border-ink hover:border-red aspect-[16/11] w-full border-2 object-cover transition-colors"
+          />
+        ) : (
+          <div className="border-soft text-soft font-marker hover:border-red flex aspect-[16/11] w-full items-center justify-center border-2 border-dashed text-center text-sm transition-colors">
+            sin captura
+          </div>
+        )}
+      </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <h3 className={`font-marker ${config.title}`}>
           {/* El relleno sube el área táctil a 44 px y el margen negativo lo
               descuenta, para no mover nada de lo que hay debajo. */}
-          <Link
-            to={`/proyectos/${project.slug}`}
-            className="focus-ring hover:text-red -my-1.5 inline-block py-1.5"
-          >
-            {project.name}
-          </Link>
+          <EnlaceAlDetalle
+            slug={project.slug}
+            nombre={project.name}
+            className="-my-1.5 inline-block py-1.5"
+          />
         </h3>
 
         <p className="font-daughter text-soft text-base">{project.summary}</p>

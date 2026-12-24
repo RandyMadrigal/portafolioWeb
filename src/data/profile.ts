@@ -26,6 +26,13 @@ devolver app.lista`,
   notTakenBox: 'mira los proyectos de todas formas',
   featuredProjectsQuestion: '¿qué quieres ver?',
   featuredProjectsNote: 'cada caja es un proceso terminado y publicado',
+  /**
+   * Se añade al nombre del proyecto dentro del enlace, en `sr-only`, para que
+   * un lector de pantalla anuncie «Encrypt, ver el detalle del proyecto» y no
+   * un nombre suelto que no dice a dónde lleva. La flecha que lo acompaña es
+   * decorativa y va `aria-hidden`: dicha en voz alta solo estorba.
+   */
+  verDetalleProyecto: 'ver el detalle del proyecto',
   skills: {
     pseudoFilename: 'stack.pseudo',
     intro: 'Las herramientas que uso en cada paso del proceso, de la interfaz al despliegue.',

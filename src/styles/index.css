@@ -10,11 +10,33 @@
   --color-soft: #5a6782;
   --color-card: #ffffff;
   --color-hl: #ffe45c;
-  --color-red: #e5484d;
+  /*
+   * Más oscuro que el #e5484d del diseño. Con aquel, las notas y los "sí"/"no"
+   * a 19 px daban 3.68 sobre el papel, y el mínimo para texto normal es 4.5.
+   * El umbral de texto grande de la WCAG son 24 px, no 19, así que a este
+   * tamaño el rojo claro no valía. Ahora da 4.58 sobre papel y 4.88 sobre card.
+   * El rojo del modo oscuro ya pasaba y no se toca.
+   */
+  --color-red: #ca3f44;
   --color-green: #3ba776;
 
   --font-marker: 'Permanent Marker', cursive;
   --font-daughter: 'Architects Daughter', cursive;
+}
+
+/*
+  Le dice al navegador en qué modo está la página: sin esto se queda en
+  `normal` y, con el sitio en oscuro, la barra de desplazamiento y los
+  controles nativos (el selector de archivo del panel, el autocompletado)
+  se siguen pintando en claro.
+
+  Va antes de `.dark` a propósito: los dos selectores apuntan al mismo
+  <html> y tienen la misma especificidad, así que decide el orden. Al revés,
+  el claro pisaría al oscuro. Y no cabe en `@theme`, que solo admite
+  variables, no declaraciones.
+*/
+:root {
+  color-scheme: light;
 }
 
 .dark {
@@ -26,6 +48,8 @@
   --color-hl: #e8c547;
   --color-red: #ff8a8f;
   --color-green: #7fd6a6;
+
+  color-scheme: dark;
 }
 
 body {
@@ -47,4 +71,33 @@ body {
     28px 28px,
     28px 28px;
   background-repeat: no-repeat, repeat, repeat;
+}
+
+/* Foco de teclado único para todo el sitio: contorno discontinuo rojo, siempre visible. */
+@utility focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px dashed var(--color-red);
+    outline-offset: 4px;
+  }
+}
+
+/*
+  Scroll suave en toda la página. Dentro de la consulta de movimiento: con
+  `prefers-reduced-motion` activo el desplazamiento tiene que ser instantáneo,
+  y `scroll-behavior` no se puede desactivar desde JavaScript.
+
+  Los saltos que no son navegación del usuario (el `scrollTo` al cambiar de
+  página) piden `behavior: 'instant'` por su cuenta para no animarse.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Con una hoja abierta, la página de detrás no se desplaza. */
+html:has(dialog[data-sheet][open]) {
+  overflow: hidden;
 }

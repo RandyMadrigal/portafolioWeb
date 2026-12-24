@@ -92,7 +92,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      className="relative h-11.5 w-11.5 shrink-0 rounded-full outline-none focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-red focus-visible:outline-offset-4"
+      className="focus-ring relative h-11.5 w-11.5 shrink-0 rounded-full"
     >
       <svg ref={svgRef} className="h-full w-full" aria-hidden="true" />
     </button>

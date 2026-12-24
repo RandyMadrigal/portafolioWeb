@@ -1,33 +1,60 @@
+import { Analytics } from '@vercel/analytics/react'
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import { Footer } from './components/layout/Footer'
-import { Navbar } from './components/layout/Navbar'
-import Home from './pages/Home'
-import ProjectsPage from './pages/ProjectsPage'
-import ProjectDetail from './pages/ProjectDetail'
+import { PublicLayout } from './components/layout/PublicLayout'
+import { AdminLayout } from './features/admin/components/AdminLayout'
+import { ProtectedRoute } from './features/admin/components/ProtectedRoute'
 import AboutPage from './pages/AboutPage'
+import Home from './pages/Home'
 import NotFound from './pages/NotFound'
-import Login from './pages/admin/Login'
-import Dashboard from './pages/admin/Dashboard'
-import ProjectFormPage from './pages/admin/ProjectFormPage'
+import ProjectDetail from './pages/ProjectDetail'
+import ProjectsPage from './pages/ProjectsPage'
+
+/*
+ * El panel se carga aparte, solo al entrar en /admin.
+ *
+ * Son tres páginas que usa una sola persona, pero arrastran react-hook-form y
+ * Zod. Importadas aquí arriba acababan en el mismo archivo que la página de
+ * inicio, así que cada visitante descargaba el formulario de administración
+ * para ver un portafolio. La espera la cubre el esqueleto de AdminLayout.
+ */
+const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
+const Login = lazy(() => import('./pages/admin/Login'))
+const ProjectFormPage = lazy(() => import('./pages/admin/ProjectFormPage'))
 
 function App() {
   return (
-    <div className="flex min-h-screen flex-col text-ink">
-      <Navbar />
-      <main className="mx-auto w-full max-w-285 flex-1 px-5 py-10 lg:px-17.5">
-        <Routes>
+    <>
+      <Routes>
+        <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/proyectos" element={<ProjectsPage />} />
           <Route path="/proyectos/:slug" element={<ProjectDetail />} />
           <Route path="/sobre-mi" element={<AboutPage />} />
-          <Route path="/admin/login" element={<Login />} />
-          <Route path="/admin" element={<Dashboard />} />
-          <Route path="/admin/proyectos/:id" element={<ProjectFormPage />} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
-    </div>
+        </Route>
+
+        <Route element={<AdminLayout />}>
+          <Route path="/admin/login" element={<Login />} />
+
+          {/* Comodidad en el cliente; la seguridad real es RLS. */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/admin" element={<Dashboard />} />
+            <Route path="/admin/proyectos/:id" element={<ProjectFormPage />} />
+          </Route>
+        </Route>
+      </Routes>
+
+      {/*
+        Visitas y páginas más vistas, sin cookies ni datos personales. Solo
+        envía algo en producción: en `npm run dev` no hace nada.
+
+        El script sale de va.vercel-scripts.com, que está permitido en
+        `script-src` y `connect-src` de la CSP de vercel.json. Si cambias esa
+        CSP y lo quitas, Analytics deja de medir sin avisar.
+      */}
+      <Analytics />
+    </>
   )
 }
 

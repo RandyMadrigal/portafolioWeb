@@ -1,0 +1,12 @@
+# URL del proyecto de Supabase (Settings → API → Project URL)
+VITE_SUPABASE_URL=https://xxxxxxxx.supabase.co
+
+# Clave PÚBLICA de Supabase (Settings → API). Empieza por "sb_publishable_".
+# En los proyectos antiguos esta clave se llamaba "anon" y es un JWT que empieza por "eyJ".
+# Nunca la secreta ("sb_secret_" o "service_role"): se salta RLS y todo lo que
+# lleva el prefijo VITE_ acaba dentro del bundle, a la vista de cualquiera.
+VITE_SUPABASE_PUBLISHABLE_KEY=
+
+# Número de WhatsApp en formato internacional, sin + ni espacios (ej.: 18095550123)
+# Si se deja vacío, la web oculta los botones de WhatsApp en vez de dejar enlaces rotos.
+VITE_WHATSAPP_NUMBER=

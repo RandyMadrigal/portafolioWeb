@@ -1,0 +1,12 @@
+{
+  // Las migraciones son un historial, no un estado: una vez aplicadas no se
+  // reescriben. Un formateador de SQL al guardar las cambia sin avisar y el
+  // repo deja de contar lo que hay en la base.
+  //
+  // Pasó el 23 dic 2026 con 20261220120000_projects.sql: convirtió `!~` en
+  // `! ~`, que Postgres ya no lee como el operador de "no casa con la regex".
+  // La base se quedó con el CHECK bueno y el archivo con un SQL que no corre.
+  "[sql]": {
+    "editor.formatOnSave": false
+  }
+}

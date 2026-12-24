@@ -66,23 +66,27 @@ export interface TechIcon {
 }
 
 /** Texto sobre un color claro; el mismo `ink` que usa el resto del sitio. */
-const TEXTO_OSCURO = '#1f2a44'
+const TEXTO_OSCURO = '1f2a44'
 /**
  * Fondo para las marcas que son negro puro (Vercel, Express, JWT). Con su
  * color real la pastilla se confunde con el relleno de la tarjeta en modo
  * oscuro y el badge desaparece: queda el logo flotando. Este gris se despega
  * tanto del papel claro como de la tarjeta oscura.
  */
-const NEUTRO = '#3d4759'
-const TEXTO_CLARO = '#ffffff'
-/**
- * Umbral de luminancia relativa por encima del cual el color se considera
- * claro. 0.45 y no el 0.179 del cálculo de contraste de la WCAG: aquí no se
- * compara contra negro puro sino contra `#1f2a44`, que ya es bastante oscuro.
- */
-const UMBRAL_CLARO = 0.45
+const NEUTRO = '3d4759'
+const TEXTO_CLARO = 'ffffff'
 
-/** Luminancia relativa (WCAG 2.1, 1.4.3) de un color `#rrggbb`. */
+/** Contraste mínimo para texto normal (WCAG 2.1, 1.4.3). */
+export const CONTRASTE_MINIMO = 4.5
+
+/**
+ * Cuánto se puede oscurecer un color de marca antes de que deje de parecerse a
+ * sí mismo. No se ha llegado nunca a este tope: el peor caso de hoy, MongoDB,
+ * necesita un 18 %.
+ */
+const MAXIMA_REDUCCION = 40
+
+/** Luminancia relativa (WCAG 2.1, 1.4.3) de un color `rrggbb`, sin almohadilla. */
 function luminancia(hex: string): number {
   const canales = [0, 2, 4].map((inicio) => {
     const valor = parseInt(hex.slice(inicio, inicio + 2), 16) / 255
@@ -91,21 +95,62 @@ function luminancia(hex: string): number {
   return 0.2126 * canales[0]! + 0.7152 * canales[1]! + 0.0722 * canales[2]!
 }
 
+/** Razón de contraste entre dos colores, de 1 (iguales) a 21 (blanco y negro). */
+export function contraste(unHex: string, otroHex: string): number {
+  const [claro, oscuro] = [luminancia(unHex), luminancia(otroHex)].sort((a, b) => b - a)
+  return (claro! + 0.05) / (oscuro! + 0.05)
+}
+
+/** El mejor de los dos colores de texto para un fondo dado. */
+function textoPara(fondo: string): string {
+  return contraste(fondo, TEXTO_CLARO) >= contraste(fondo, TEXTO_OSCURO)
+    ? TEXTO_CLARO
+    : TEXTO_OSCURO
+}
+
+function oscurecer(hex: string, factor: number): string {
+  return [0, 2, 4]
+    .map((inicio) =>
+      Math.round(parseInt(hex.slice(inicio, inicio + 2), 16) * factor)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
+}
+
 /**
- * Logo y colores de una tecnología, o `null` si no tiene logo conocido.
+ * El color de marca, oscurecido lo justo para que algún color de texto llegue
+ * al mínimo.
  *
- * El color del texto se calcula y no se escribe a mano porque las marcas van
- * del amarillo al negro: con blanco fijo, `Tailwind` (#06B6D4) o `React`
- * (#61DAFB) no llegarían al contraste mínimo.
+ * Hay marcas de luminancia media —Git, Zod, MongoDB— donde NI el blanco NI el
+ * `ink` llegan a 4.5: están demasiado lejos de los dos extremos. Para esas no
+ * basta con elegir mejor el texto, hay que mover el fondo.
+ *
+ * Se calcula en vez de escribirse a mano para que un logo añadido mañana quede
+ * cubierto solo, y para que no envejezca si simple-icons cambia un color.
  */
+function fondoLegible(hex: string): string {
+  for (let reduccion = 0; reduccion <= MAXIMA_REDUCCION; reduccion += 1) {
+    const candidato = reduccion === 0 ? hex : oscurecer(hex, 1 - reduccion / 100)
+    if (contraste(candidato, textoPara(candidato)) >= CONTRASTE_MINIMO) return candidato
+  }
+  return oscurecer(hex, 1 - MAXIMA_REDUCCION / 100)
+}
+
+/** Los nombres que tienen logo. Lo usa la prueba de contraste. */
+export const TECNOLOGIAS_CON_LOGO = Object.keys(LOGOS)
+
 export function iconoDeTecnologia(nombre: string): TechIcon | null {
   const icono = LOGOS[nombre]
   if (!icono) return null
 
-  const color = luminancia(icono.hex) < 0.02 ? NEUTRO : `#${icono.hex}`
+  // En minúsculas siempre: simple-icons los da en mayúsculas y `oscurecer`
+  // en minúsculas, así que sin esto la salida dependía de si hubo ajuste.
+  const base = (luminancia(icono.hex) < 0.02 ? NEUTRO : icono.hex).toLowerCase()
+  const fondo = fondoLegible(base)
   return {
     path: icono.path,
-    color,
-    textColor: luminancia(color.slice(1)) > UMBRAL_CLARO ? TEXTO_OSCURO : TEXTO_CLARO,
+    color: `#${fondo}`,
+    textColor: `#${textoPara(fondo)}`,
   }
 }

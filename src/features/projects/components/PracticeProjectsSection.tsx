@@ -2,16 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import { SectionTitle } from '../../../components/ui/SectionTitle'
 import { PROFILE } from '../../../data/profile'
+import { useConteoProyectos } from '../../../hooks/useConteoProyectos'
 import { useInView } from '../../../hooks/useInView'
 import type { Project } from '../../../types/project'
-import { LIMITE_INICIAL, restantes, visiblesTras } from '../lib/practice-grid'
+import { restantes, visiblesTras } from '../lib/practice-grid'
 import { PracticeProjectCard } from './PracticeProjectCard'
 import { PracticeProjectCardSkeleton } from './PracticeProjectCardSkeleton'
 
 const PRACTICE = PROFILE.projectsPage.practice
-
-/** Tantos como se ven sin pulsar nada: así el esqueleto ocupa lo que ocupará la lista. */
-const SKELETON_COUNT = LIMITE_INICIAL
 
 interface PracticeProjectsSectionProps {
   projects: Project[]
@@ -35,6 +33,17 @@ export function PracticeProjectsSection({ projects, isLoading }: PracticeProject
   const primerNuevo = useRef<number | null>(null)
   const [pulsaciones, setPulsaciones] = useState(0)
 
+  /*
+   * Casillas del esqueleto: tantas como «otros» hubo la última vez, pero sin
+   * pasar de las que se ven sin pulsar «ver más», que es lo que ocupará la
+   * lista al llegar. `undefined` mientras carga: un 0 se recordaría como 0 y
+   * la próxima visita no pintaría nada.
+   */
+  const cuantosEsqueleto = visiblesTras(
+    0,
+    useConteoProyectos('otros', isLoading ? undefined : projects.length),
+  )
+
   const cuantos = visiblesTras(pulsaciones, projects.length)
   const visibles = projects.slice(0, cuantos)
   const faltan = restantes(cuantos, projects.length)
@@ -56,7 +65,7 @@ export function PracticeProjectsSection({ projects, isLoading }: PracticeProject
   return (
     <section
       ref={ref}
-      className={`flex flex-col gap-8 transition-all duration-300 ${
+      className={`flex flex-col gap-8 transition-[opacity,transform] duration-300 ${
         isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       }`}
     >
@@ -70,7 +79,7 @@ export function PracticeProjectsSection({ projects, isLoading }: PracticeProject
 
         {isLoading && (
           <>
-            {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+            {Array.from({ length: cuantosEsqueleto }).map((_, index) => (
               <PracticeProjectCardSkeleton key={index} index={index} />
             ))}
             <output className="sr-only">Cargando los otros proyectos…</output>

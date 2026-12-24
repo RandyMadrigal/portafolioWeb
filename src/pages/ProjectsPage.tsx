@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Seo } from '../components/layout/Seo'
 import { Button } from '../components/ui/Button'
 import { PageTitle } from '../components/ui/PageTitle'
 import { RoughArrow } from '../components/ui/RoughArrow'
@@ -15,14 +16,8 @@ import { ProjectCardSkeleton } from '../features/projects/components/ProjectCard
 import { TechCheckboxes } from '../features/projects/components/TechCheckboxes'
 import { useProjects } from '../features/projects/hooks/useProjects'
 import { filtrarPorTecnologia } from '../features/projects/lib/tech-filter'
+import { useConteoProyectos } from '../hooks/useConteoProyectos'
 import { useInView } from '../hooks/useInView'
-
-/**
- * Tantas tarjetas como proyectos destacados hay hoy, para que el esqueleto
- * ocupe las mismas filas de la rejilla. Si cambia el número de destacados hay
- * que subirlo, o la página dará un salto al llegar los datos.
- */
-const SKELETON_COUNT = 3
 
 function ProjectsPage() {
   const [selectedTechs, setSelectedTechs] = useState<string[]>([])
@@ -37,13 +32,28 @@ function ProjectsPage() {
    * elegir una tecnología afecte a las dos listas por igual.
    */
   const destacados = filteredProjects?.filter((project) => project.featured) ?? []
+
+  /*
+   * Cuántas casillas pintar: tantas como destacados hubo la última vez. Se
+   * cuenta sobre la lista SIN filtrar, porque el esqueleto se ve antes de que
+   * el filtro signifique nada.
+   */
+  const cuantosDestacados = useConteoProyectos(
+    'destacados',
+    projects?.filter((project) => project.featured).length,
+  )
   const otros = filteredProjects?.filter((project) => !project.featured) ?? []
 
   return (
     <div className="flex flex-col gap-16">
+      <Seo
+        titulo="Proyectos — Randy Madrigal"
+        descripcion="Aplicaciones full stack hechas con React, TypeScript, Node.js y PostgreSQL. Cada proyecto con su demo en vivo y su código en GitHub."
+        ruta="/proyectos"
+      />
       <section
         ref={ref}
-        className={`flex flex-col gap-6 transition-all duration-300 ${
+        className={`flex flex-col gap-6 transition-[opacity,transform] duration-300 ${
           isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >
@@ -96,12 +106,15 @@ function ProjectsPage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {isLoading && (
             <>
-              {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+              {Array.from({ length: cuantosDestacados }).map((_, index) => (
                 <ProjectCardSkeleton
                   key={index}
                   index={index}
-                  /* Medido con los tres destacados: las etiquetas ocupan dos filas en las
-                     dos primeras, y una sola en why?, que tiene cuatro tecnologías. */
+                  /* Medido con los tres destacados de hoy: las etiquetas ocupan dos
+                     filas en las dos primeras, y una sola en why?, que tiene cuatro
+                     tecnologías. Esto sí depende de QUÉ proyectos hay, no de cuántos,
+                     así que sigue siendo una medida que envejece. Son 32 px, frente a
+                     los ~400 de una fila entera que arregla el conteo de arriba. */
                   masAlta={index <= 1}
                 />
               ))}

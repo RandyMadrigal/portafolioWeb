@@ -68,7 +68,7 @@ export function HowIWorkFlow() {
   return (
     <section
       ref={ref}
-      className={`flex flex-col gap-6 transition-all duration-300 ${
+      className={`flex flex-col gap-6 transition-[opacity,transform] duration-300 ${
         isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       }`}
     >

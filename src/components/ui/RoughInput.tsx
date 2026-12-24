@@ -22,7 +22,13 @@ export function RoughInput({ id, invalid = false, action, className, ...props }:
       <input
         id={id}
         aria-invalid={invalid || undefined}
-        className="font-daughter focus-ring text-ink placeholder:text-soft min-w-0 flex-1 bg-transparent text-xl"
+        /*
+          `h-full`: sin esto el input solo ocupa su línea de texto (28 px) y
+          pulsar el resto de la caja dibujada no enfoca nada. El área táctil
+          pasa a ser los 52 px de la caja, que es lo que pide la regla de 44 px.
+          No se ve el cambio: el fondo es transparente.
+        */
+        className="font-daughter focus-ring text-ink placeholder:text-soft h-full min-w-0 flex-1 bg-transparent text-xl"
         {...props}
       />
       {action}

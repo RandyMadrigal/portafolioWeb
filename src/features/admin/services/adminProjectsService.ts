@@ -1,6 +1,7 @@
 import { mapDbError } from '../../../lib/errors'
 import { supabase } from '../../../lib/supabase'
 import type { Project, ProjectInsert, ProjectUpdate } from '../../../types/project'
+import { deleteProjectImage } from './storageService'
 
 /**
  * Acceso a `projects` desde el panel.
@@ -41,9 +42,36 @@ export async function updateProject(id: string, cambios: ProjectUpdate): Promise
   return data
 }
 
+/**
+ * Borra el proyecto y, después, su imagen del bucket.
+ *
+ * Ese orden a propósito: si fallara al revés, quedaría un proyecto apuntando a
+ * una imagen que ya no existe. Así, en el peor caso queda un archivo suelto.
+ *
+ * El fallo al borrar la imagen no se lanza: el proyecto ya está borrado, que es
+ * lo que pidió el usuario, y un error ahí diría que no se borró. Se registra
+ * para poder limpiarlo a mano.
+ */
 export async function deleteProject(id: string): Promise<void> {
+  const { data: proyecto } = await supabase
+    .from('projects')
+    .select('image_path')
+    .eq('id', id)
+    .maybeSingle()
+
   const { error } = await supabase.from('projects').delete().eq('id', id)
   if (error) throw mapDbError(error)
+
+  if (proyecto?.image_path) {
+    try {
+      await deleteProjectImage(proyecto.image_path)
+    } catch (fallo) {
+      console.error(
+        `Se borró el proyecto pero quedó su imagen en el bucket: ${proyecto.image_path}`,
+        fallo,
+      )
+    }
+  }
 }
 
 /**

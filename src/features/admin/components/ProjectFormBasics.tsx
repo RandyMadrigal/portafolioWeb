@@ -37,7 +37,19 @@ export function ProjectFormBasics() {
           error={errors.slug?.message}
           hint={slug ? `/proyectos/${slug}` : undefined}
         >
-          <RoughInput id="slug" invalid={Boolean(errors.slug)} {...register('slug')} />
+          {/*
+            autoCapitalize="none": en móvil el teclado pone mayúscula a la
+            primera letra, y el slug solo admite minúsculas (lo rechazan el
+            esquema Zod y el CHECK de Postgres).
+          */}
+          <RoughInput
+            id="slug"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            invalid={Boolean(errors.slug)}
+            {...register('slug')}
+          />
         </FormField>
       </div>
 

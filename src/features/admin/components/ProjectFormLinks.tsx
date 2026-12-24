@@ -26,11 +26,31 @@ export function ProjectFormLinks() {
   return (
     <Apartado numero={2} titulo="Enlaces" ayuda="El código y la demo en vivo.">
       <FormField htmlFor="repo" label="Repositorio" error={errors.repo?.message}>
-        <RoughInput id="repo" invalid={Boolean(errors.repo)} {...register('repo')} />
+        {/*
+          No lleva type="url": no es una URL, es el nombre del repo
+          (life_goes_on). Con type="url" el navegador lo rechazaría.
+        */}
+        <RoughInput
+          id="repo"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          invalid={Boolean(errors.repo)}
+          {...register('repo')}
+        />
       </FormField>
 
       <FormField htmlFor="demo" label="Demo en vivo" error={errors.demo?.message}>
-        <RoughInput id="demo" invalid={Boolean(errors.demo)} {...register('demo')} />
+        <RoughInput
+          id="demo"
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          invalid={Boolean(errors.demo)}
+          {...register('demo')}
+        />
       </FormField>
 
       <fieldset className="flex flex-col gap-1">

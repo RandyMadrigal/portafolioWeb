@@ -1,0 +1,11 @@
+# Qué puede rastrear un buscador. Lo copia Vercel tal cual a la raíz del sitio.
+
+User-agent: *
+Allow: /
+
+# El panel no es contenido: no lleva a ninguna parte sin sesión, y en una SPA
+# responde 200 con el mismo index.html que el resto, así que sin esta línea
+# podría acabar indexado.
+Disallow: /admin
+
+Sitemap: https://rmadrigal.dev/sitemap.xml

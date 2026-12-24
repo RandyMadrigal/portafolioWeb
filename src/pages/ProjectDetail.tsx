@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { Seo } from '../components/layout/Seo'
 import { Button } from '../components/ui/Button'
 import { PageTitle } from '../components/ui/PageTitle'
 import { PseudocodeBlock } from '../components/ui/PseudocodeBlock'
@@ -69,6 +70,15 @@ function ProjectDetail() {
 
   return (
     <div className="flex flex-col gap-12">
+      {/* Solo en esta rama, la que tiene datos. Mientras carga o si falla la
+          consulta se queda el título de index.html, que no miente: sigue
+          siendo el portafolio. */}
+      <Seo
+        titulo={`${project.name} — Randy Madrigal`}
+        descripcion={project.summary ?? `${project.name}, un proyecto de Randy Madrigal.`}
+        ruta={`/proyectos/${project.slug}`}
+      />
+
       <section className="flex flex-col items-start gap-4">
         <Volver />
         <PageTitle className="wrap-anywhere">{project.name}</PageTitle>
@@ -123,7 +133,7 @@ function ProjectDetail() {
       {hayFlujo && (
         <section
           ref={ref}
-          className={`flex flex-col gap-6 transition-all duration-300 ${
+          className={`flex flex-col gap-6 transition-[opacity,transform] duration-300 ${
             isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
           }`}
         >

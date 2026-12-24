@@ -16,7 +16,7 @@ export function ContactSection() {
   return (
     <section
       ref={ref}
-      className={`mx-auto flex w-full max-w-xl flex-col items-center gap-4 transition-all duration-300 ${
+      className={`mx-auto flex w-full max-w-xl flex-col items-center gap-4 transition-[opacity,transform] duration-300 ${
         isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       }`}
     >

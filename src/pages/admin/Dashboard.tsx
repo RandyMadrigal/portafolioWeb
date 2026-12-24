@@ -18,13 +18,11 @@ import {
   useUpdateProject,
 } from '../../features/admin/hooks/useAdminProjects'
 import { contar, moverEntreVisibles, type Direccion } from '../../features/admin/lib/reordenar'
+import { useConteoProyectos } from '../../hooks/useConteoProyectos'
 import { renderWithHighlight } from '../../components/ui/Highlight'
 import type { Project } from '../../types/project'
 
 const PANEL = PROFILE.admin.panel
-
-/** Filas de esqueleto mientras carga la lista. */
-const SKELETON_COUNT = 3
 
 interface Aviso {
   variant: 'success' | 'error'
@@ -34,6 +32,13 @@ interface Aviso {
 
 function Dashboard() {
   const { data: proyectos, isLoading, isError, error, refetch } = useAdminProjects()
+
+  /*
+   * Filas del esqueleto: tantas como proyectos hubo la última vez. Estaba
+   * clavado en 3 mientras la lista ya iba por diez, así que al cargar aparecían
+   * siete filas de golpe.
+   */
+  const cuantos = useConteoProyectos('panel', proyectos?.length)
   const reordenar = useReorderProjects()
   const actualizar = useUpdateProject()
   const eliminar = useDeleteProject()
@@ -116,7 +121,7 @@ function Dashboard() {
 
       {isLoading && (
         <section className="flex flex-col gap-4">
-          {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+          {Array.from({ length: cuantos }).map((_, index) => (
             <ProjectRowSkeleton key={index} index={index} />
           ))}
           <output className="sr-only">Cargando tus proyectos…</output>

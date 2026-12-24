@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom'
+import { Seo } from '../components/layout/Seo'
 import { Button } from '../components/ui/Button'
 import { PseudocodeBlock } from '../components/ui/PseudocodeBlock'
 import { RedNote } from '../components/ui/RedNote'
@@ -15,6 +16,16 @@ function NotFound() {
 
   return (
     <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:gap-6">
+      {/* noIndex: una dirección que no existe no debe salir en Google. Sin
+          esto Google la indexaría igual, porque el servidor responde 200 con
+          el mismo index.html que el resto (es una SPA, no hay 404 de verdad). */}
+      <Seo
+        titulo="Página no encontrada — Randy Madrigal"
+        descripcion="Esta página no existe o cambió de lugar. Vuelve al inicio o mira los proyectos."
+        ruta={pathname}
+        noIndex
+      />
+
       {/* El flujo lateral no cabe por debajo de xl: ahí se muestra solo la salida. */}
       <NotFoundFlow path={pathname} className="hidden xl:flex" />
 

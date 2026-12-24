@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FormProvider, useForm, type FieldErrors } from 'react-hook-form'
 import { Button } from '../../../components/ui/Button'
+import { useAvisoDeSalida } from '../../../hooks/useAvisoDeSalida'
 import { leerFlujo } from '../../../lib/project-flow'
 import type { Project } from '../../../types/project'
 import { projectSchema, type ProjectFormOutput, type ProjectFormValues } from '../lib/projectSchema'
@@ -56,6 +57,12 @@ export function ProjectForm({
     resolver: zodResolver(projectSchema),
     defaultValues: project ? aValoresDeFormulario(project) : VALORES_NUEVOS,
   })
+
+  /*
+   * Tras guardar bien, la página navega a /admin y este componente se
+   * desmonta, así que el aviso se quita solo: guardar y cerrar no avisa.
+   */
+  useAvisoDeSalida(metodos.formState.isDirty)
 
   /**
    * Al fallar la validación, lleva al primer apartado con errores. Es lo que

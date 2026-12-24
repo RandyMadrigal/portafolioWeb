@@ -3,13 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Randy Madrigal — Portafolio</title>
+
+    <!--
+      Estos metatags son los que leen WhatsApp, LinkedIn, Facebook y Slack al
+      previsualizar el enlace. Esos lectores NO ejecutan JavaScript: solo ven
+      este archivo, así que lo que no esté escrito aquí no existe para ellos.
+      Las páginas ponen además su propio título y descripción desde React (ver
+      `src/lib/seo.ts`), pero eso solo lo aprovechan Google y la pestaña del
+      navegador.
+    -->
+    <title>Randy Madrigal — Desarrollador Full Stack</title>
+    <meta name="author" content="Randy Madrigal" />
+    <!--
+      Aquí NO van ni la descripción ni el canonical: los pone cada página desde
+      React (`src/components/layout/Seo.tsx`). Escritos también aquí quedaban
+      los dos, y el de este archivo iba delante: en /proyectos había dos
+      canonical que se contradecían, y ante dos canonical Google los ignora los
+      dos. Medido el 24 dic 2026.
+    -->
+
+    <!--
+      El color de la barra del navegador en móvil, uno por modo. Son los tokens
+      `paper` de src/styles/index.css; si cambian allí, cambian aquí.
+    -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F8FB" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1B2433" />
+
+    <!-- Open Graph. Las direcciones van absolutas a propósito: una ruta
+         relativa no le sirve a quien lee esto desde otro servidor. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rmadrigal.Dev" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="https://rmadrigal.dev/" />
+    <meta property="og:title" content="Randy Madrigal — Desarrollador Full Stack" />
+    <meta
+      property="og:description"
+      content="Proyectos con React, TypeScript y Node.js, cada uno con su demo en vivo y su código en GitHub."
+    />
+    <meta property="og:image" content="https://rmadrigal.dev/og.png" />
+    <!-- Con el tamaño declarado, WhatsApp pinta la tarjeta grande sin esperar
+         a descargar la imagen para medirla. -->
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Randy Madrigal, desarrollador full stack, dibujado como un diagrama de flujo a mano."
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Randy Madrigal — Desarrollador Full Stack" />
+    <meta
+      name="twitter:description"
+      content="Proyectos con React, TypeScript y Node.js, cada uno con su demo en vivo y su código en GitHub."
+    />
+    <meta name="twitter:image" content="https://rmadrigal.dev/og.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Permanent+Marker&display=swap"
       rel="stylesheet"
     />
+
+    <!--
+      Datos estructurados: le dice a Google que esto es una persona con nombre,
+      oficio y perfiles, no una web cualquiera. No es un script que se ejecute
+      (el navegador no evalúa `application/ld+json`), así que la CSP de
+      vercel.json no lo bloquea aunque solo permita `script-src 'self'`.
+      PENDIENTE: añadir el LinkedIn a `sameAs` cuando exista.
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Randy Madrigal",
+        "alternateName": "Rmadrigal.Dev",
+        "url": "https://rmadrigal.dev/",
+        "jobTitle": "Desarrollador Full Stack",
+        "description": "Desarrollador full stack. Transformo ideas en flujos claros y los convierto en aplicaciones funcionales.",
+        "knowsAbout": ["React", "TypeScript", "Node.js", "PostgreSQL", "MongoDB", "Tailwind CSS"],
+        "sameAs": ["https://github.com/RandyMadrigal"]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

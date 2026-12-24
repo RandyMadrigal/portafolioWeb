@@ -48,8 +48,8 @@ create table if not exists public.projects (
 constraint projects_image_path_relative check (
     image_path is null
     or (
-        image_path ! ~ '^[a-z]+://'
-        and image_path ! ~ '\.\.'
+        image_path !~ '^[a-z]+://'
+        and image_path !~ '\.\.'
     )
 ),
 

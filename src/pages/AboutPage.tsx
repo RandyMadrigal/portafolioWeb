@@ -1,3 +1,4 @@
+import { Seo } from '../components/layout/Seo'
 import { Button } from '../components/ui/Button'
 import { PageTitle } from '../components/ui/PageTitle'
 import { WhatsappIcon } from '../components/ui/WhatsappIcon'
@@ -15,11 +16,17 @@ function AboutPage() {
 
   return (
     <div className="flex flex-col gap-16">
+      <Seo
+        titulo="Sobre mí — Randy Madrigal"
+        descripcion="Desarrollador full stack. Entiendo el problema antes de programar: diseño el flujo, lo construyo con React y Node.js, y lo publico."
+        ruta="/sobre-mi"
+      />
+
       {/* Rejilla y no dos columnas sueltas: así la foto va entre el título y el
           texto en móvil, y a la derecha en escritorio, sin pintarla dos veces. */}
       <section
         ref={ref}
-        className={`flex flex-col gap-6 transition-all duration-300 lg:grid lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-4 ${
+        className={`flex flex-col gap-6 transition-[opacity,transform] duration-300 lg:grid lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-4 ${
           isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >

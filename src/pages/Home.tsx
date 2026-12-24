@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Seo } from '../components/layout/Seo'
 import { DrawOnView } from '../components/ui/DrawOnView'
 import { ScrollFlowLine } from '../features/home/components/ScrollFlowLine'
 import { Button } from '../components/ui/Button'
@@ -19,6 +20,14 @@ function Home() {
 
   return (
     <ScrollFlowLine>
+      {/* No pinta nada aquí: React sube estas etiquetas al <head>. Va dentro
+          del contenedor, y no envuelto en un fragmento, para no reindentar la
+          página entera por tres líneas. */}
+      <Seo
+        titulo="Randy Madrigal — Desarrollador Full Stack"
+        descripcion="Portafolio de Randy Madrigal, desarrollador full stack. Proyectos con React, TypeScript y Node.js, cada uno con su demo en vivo y su código en GitHub."
+        ruta="/"
+      />
       <section className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center lg:pt-4">
         <DrawOnView className="flex flex-col items-center gap-6">
           <div className="flex flex-col items-center gap-1 lg:flex-row lg:items-start lg:gap-8">

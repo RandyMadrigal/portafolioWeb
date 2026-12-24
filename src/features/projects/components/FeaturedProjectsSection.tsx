@@ -7,12 +7,15 @@ import { RoughBox } from '../../../components/ui/RoughBox'
 import { RoughDiamond } from '../../../components/ui/RoughDiamond'
 import { SectionTitle } from '../../../components/ui/SectionTitle'
 import { PROFILE } from '../../../data/profile'
+import { useConteoProyectos } from '../../../hooks/useConteoProyectos'
 import { useInView } from '../../../hooks/useInView'
 import { useFeaturedProjects } from '../hooks/useFeaturedProjects'
+import { fijaAlturaDeFila } from '../lib/fila-mas-alta'
 import { ProjectCard } from './ProjectCard'
 import { ProjectCardSkeleton } from './ProjectCardSkeleton'
 
-const SKELETON_COUNT = 3
+/** La rejilla de Inicio: dos columnas en su ancho mayor (`sm:grid-cols-2`). */
+const COLUMNAS = 2
 
 /**
  * Esta rejilla es de dos columnas, así que sus tarjetas llegan a 550 px y el
@@ -31,14 +34,25 @@ function esPrincipal(index: number, total: number) {
 }
 
 export function FeaturedProjectsSection() {
-  const { data: projects = [], isLoading, isError, refetch } = useFeaturedProjects()
+  const { data, isLoading, isError, refetch } = useFeaturedProjects()
+  const projects = data ?? []
   const { ref, isInView } = useInView<HTMLElement>()
+
+  /*
+   * Tantas casillas como destacados hubo la última vez. Marcar un cuarto
+   * proyecto como destacado ya no obliga a tocar nada aquí.
+   */
+  const cuantos = useConteoProyectos('destacados', data?.length)
+
+  // Propiedad de la rejilla, no de una tarjeta: con un número impar, la
+  // primera ocupa su fila entera y las demás se reparten de dos en dos.
+  const primeraSola = esPrincipal(0, cuantos)
 
   return (
     <section
       id="proyectos-destacados"
       ref={ref}
-      className={`flex flex-col gap-8 transition-all duration-300 ${
+      className={`flex flex-col gap-8 transition-[opacity,transform] duration-300 ${
         isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       }`}
     >
@@ -57,16 +71,17 @@ export function FeaturedProjectsSection() {
         <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2">
           {isLoading && (
             <>
-              {Array.from({ length: SKELETON_COUNT }).map((_, index) => {
-                const principal = esPrincipal(index, SKELETON_COUNT)
+              {Array.from({ length: cuantos }).map((_, index) => {
+                const principal = esPrincipal(index, cuantos)
                 return (
                   <div key={index} className={principal ? 'sm:col-span-2' : ''}>
                     <ProjectCardSkeleton
                       index={index}
                       layout={principal ? 'horizontal' : 'vertical'}
-                      // La primera de cada fila: la destacada y, en la fila de abajo, la de
-                      // etiquetas más largas.
-                      masAlta={index !== 2}
+                      // La primera de cada fila fija su alto; con tres destacados
+                      // esto da 0 y 1, igual que el `index !== 2` que había escrito
+                      // a mano, pero sigue valiendo si el número cambia.
+                      masAlta={fijaAlturaDeFila(index, COLUMNAS, primeraSola)}
                       lineasResumen={LINEAS_RESUMEN}
                     />
                   </div>

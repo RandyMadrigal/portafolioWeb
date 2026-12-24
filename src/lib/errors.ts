@@ -20,6 +20,7 @@ const MENSAJES: Record<string, string> = {
   '23514': 'Algún dato no cumple las reglas. Revisa el formulario.',
   '23502': 'Falta un dato obligatorio.',
   PGRST116: 'No encontramos lo que buscabas.',
+  PGRST301: 'Tu sesión caducó. Vuelve a iniciar sesión.',
 }
 
 /**
@@ -39,6 +40,21 @@ interface ErrorDeSupabase {
 export function mapDbError(error: ErrorDeSupabase): AppError {
   const code = error.code ?? undefined
   return new AppError(MENSAJES[code ?? ''] ?? MENSAJE_POR_DEFECTO, code)
+}
+
+/**
+ * Códigos que significan "ya no hay sesión válida", no "no tienes permiso".
+ *
+ * PGRST301 es el token caducado o inválido; 401 es la misma idea desde PostgREST
+ * o Storage. Fuera queda 42501 a propósito: ese dice que la sesión es buena pero
+ * la fila no es tuya. Cerrar sesión por un 42501 echaría al admin de su propio
+ * panel por un error de RLS.
+ */
+const CODIGOS_DE_SESION = new Set(['PGRST301', '401'])
+
+/** ¿Este error quiere decir que hay que volver a entrar? */
+export function esErrorDeSesion(error: unknown): boolean {
+  return error instanceof AppError && error.code !== undefined && CODIGOS_DE_SESION.has(error.code)
 }
 
 /** Lo usa el QueryClient para decidir si merece la pena volver a intentarlo. */

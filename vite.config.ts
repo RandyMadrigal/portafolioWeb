@@ -1,9 +1,15 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+/*
+ * `defineConfig` sale de vitest y no de vite: es la misma de Vite más el
+ * bloque `test` de abajo. Con la de vite, TypeScript rechazaba `test` por no
+ * existir en su tipo, y nadie se enteraba porque el build no comprobaba tipos.
+ */
+import { defineConfig } from 'vitest/config'
+import { sitemap } from './vite-sitemap.ts'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), sitemap()],
   server: {
     /*
      * Escuchar en todas las interfaces y no solo en localhost, para abrir el

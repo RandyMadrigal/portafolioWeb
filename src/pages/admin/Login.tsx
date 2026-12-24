@@ -14,13 +14,13 @@ import { RoughInput } from '../../components/ui/RoughInput'
 import { RoughOval } from '../../components/ui/RoughOval'
 import { PROFILE } from '../../data/profile'
 import { LoginFlow } from '../../features/admin/components/LoginFlow'
+import { destinoSeguro } from '../../features/admin/lib/destino-seguro'
 import { useSession } from '../../features/admin/hooks/useSession'
 import { signIn } from '../../features/admin/services/authService'
 import { AppError } from '../../lib/errors'
 import { setRecordarSesion } from '../../lib/supabase'
 
 const LOGIN = PROFILE.admin.login
-const DESTINO_POR_DEFECTO = '/admin'
 
 const esquema = z.object({
   correo: z.email('Escribe un correo válido.'),
@@ -43,9 +43,8 @@ function Login() {
     formState: { errors, isSubmitting },
   } = useForm<Credenciales>({ resolver: zodResolver(esquema) })
 
-  /** Solo rutas internas: un `next` con http:// sería un salto a otro sitio. */
-  const siguiente = parametros.get('next')
-  const destino = siguiente?.startsWith('/') ? siguiente : DESTINO_POR_DEFECTO
+  // Solo rutas de este sitio: ver por qué no basta con `startsWith('/')`.
+  const destino = destinoSeguro(parametros.get('next'), window.location.origin)
 
   // El camino "sí" del diagrama: con sesión abierta no hay nada que preguntar.
   if (!cargando && session) return <Navigate to={destino} replace />
@@ -100,7 +99,9 @@ function Login() {
                   <button
                     type="button"
                     onClick={() => setVerClave((visible) => !visible)}
-                    className="font-daughter text-soft hover:text-ink focus-ring shrink-0 text-base"
+                    /* min-h-11: 44 px de área táctil. Cabe dentro de la caja del
+                       campo, que mide 52, así que no cambia la altura del formulario. */
+                    className="font-daughter text-soft hover:text-ink focus-ring min-h-11 shrink-0 px-2 text-base"
                   >
                     {verClave ? 'ocultar' : 'mostrar'}
                   </button>

@@ -1,0 +1,209 @@
+<!doctype html>
+<!--
+  La imagen que se ve al compartir el enlace del sitio (public/og.png).
+
+  Es un archivo de trabajo, NO se publica: no lo copia Vercel (solo copia
+  public/) y nada del sitio lo enlaza. Está en el repo para poder rehacer la
+  imagen cuando cambie el texto, en vez de tener un PNG que nadie sabe de
+  dónde salió.
+
+  Usa los mismos tokens y el mismo Rough.js que el sitio, con `seed` fijo:
+  el trazo sale idéntico cada vez.
+
+  Para regenerarla, desde la raíz del proyecto:
+
+    npm run og
+
+  Va por un script (scripts/og.mjs) y no por un comando suelto porque Chrome
+  en Windows necesita las dos rutas absolutas, la del HTML y la del PNG: con
+  una ruta relativa cree que es un dominio y falla.
+
+  Tiene que salir de 1200x630 exactos: es la medida que esperan WhatsApp,
+  LinkedIn y los demás, y el script lo comprueba. Conviene que pese poco:
+  WhatsApp deja de previsualizar imágenes de más de 300 KB. La de hoy pesa 75.
+-->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Permanent+Marker&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f6f8fb;
+        --grid: #d9e3f0;
+        --ink: #1f2a44;
+        --soft: #5a6782;
+        --card: #ffffff;
+        --hl: #ffe45c;
+        --red: #ca3f44;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(to right, var(--grid) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+        background-size: 28px 28px;
+        position: relative;
+        color: var(--ink);
+      }
+      svg {
+        position: absolute;
+        inset: 0;
+        width: 1200px;
+        height: 630px;
+      }
+      .capa {
+        position: absolute;
+        inset: 0;
+      }
+      .marker {
+        font-family: 'Permanent Marker', cursive;
+      }
+      .daughter {
+        font-family: 'Architects Daughter', cursive;
+      }
+
+      .inicio {
+        position: absolute;
+        left: 72px;
+        top: 44px;
+        width: 168px;
+        height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+      }
+      .caja {
+        position: absolute;
+        left: 80px;
+        top: 152px;
+        width: 1040px;
+        height: 348px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        padding: 0 56px;
+      }
+      .eyebrow {
+        font-size: 27px;
+        color: var(--soft);
+      }
+      .nombre {
+        font-size: 104px;
+        line-height: 1.05;
+        letter-spacing: 1px;
+      }
+      .oficio {
+        font-size: 42px;
+        margin-top: 22px;
+      }
+      .hl {
+        background: var(--hl);
+        padding: 0 8px;
+      }
+      .pie {
+        position: absolute;
+        left: 96px;
+        top: 538px;
+        font-size: 27px;
+        color: var(--soft);
+      }
+      .dominio {
+        position: absolute;
+        right: 96px;
+        top: 532px;
+        font-size: 32px;
+        color: var(--red);
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="trazos"></svg>
+
+    <div class="capa">
+      <div class="inicio daughter">inicio</div>
+
+      <div class="caja">
+        <p class="eyebrow daughter">proceso: conocer a</p>
+        <h1 class="nombre marker">Randy Madrigal</h1>
+        <p class="oficio daughter">Desarrollador <span class="hl">full stack</span></p>
+      </div>
+
+      <p class="pie daughter">React · TypeScript · Node.js · PostgreSQL</p>
+      <p class="dominio marker">rmadrigal.dev</p>
+    </div>
+
+    <script src="../node_modules/roughjs/bundled/rough.js"></script>
+    <script>
+      const svg = document.getElementById('trazos')
+      const rc = rough.svg(svg)
+      const css = getComputedStyle(document.documentElement)
+      const color = (n) => css.getPropertyValue(n).trim()
+      const base = { roughness: 1.2, bowing: 1, fillStyle: 'solid' }
+
+      const dibujar = (forma) => svg.appendChild(forma)
+
+      // Óvalo "inicio", igual que RoughOval.
+      dibujar(
+        rc.ellipse(156, 75, 168, 62, {
+          ...base,
+          stroke: color('--ink'),
+          strokeWidth: 2.5,
+          fill: color('--card'),
+          seed: 11,
+        }),
+      )
+
+      // Flecha roja de "inicio" a la caja, con la punta de dos trazos.
+      const flecha = { ...base, stroke: color('--red'), strokeWidth: 2.6, seed: 23 }
+      dibujar(rc.line(156, 108, 156, 150, flecha))
+      dibujar(rc.line(156, 150, 146, 136, flecha))
+      dibujar(rc.line(156, 150, 166, 136, flecha))
+
+      // La caja del contenido, igual que RoughBox.
+      dibujar(
+        rc.rectangle(80, 152, 1040, 348, {
+          ...base,
+          stroke: color('--ink'),
+          strokeWidth: 3,
+          fill: color('--card'),
+          seed: 7,
+        }),
+      )
+
+      // Subrayado ondulado rojo bajo el nombre, como SectionTitle.
+      dibujar(
+        rc.curve(
+          [
+            [140, 372],
+            [340, 366],
+            [540, 377],
+            [760, 366],
+            [952, 373],
+          ],
+          { ...base, stroke: color('--red'), strokeWidth: 4, seed: 31 },
+        ),
+      )
+
+      document.fonts.ready.then(() => {
+        document.body.dataset.listo = '1'
+      })
+    </script>
+  </body>
+</html>

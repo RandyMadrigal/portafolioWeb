@@ -10,7 +10,7 @@ export function SkillsSection() {
   return (
     <section
       ref={ref}
-      className={`flex flex-col gap-8 transition-all duration-300 lg:flex-row lg:items-start lg:gap-10 ${
+      className={`flex flex-col gap-8 transition-[opacity,transform] duration-300 lg:flex-row lg:items-start lg:gap-10 ${
         isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
       }`}
     >

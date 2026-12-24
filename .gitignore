@@ -4,6 +4,9 @@ node_modules/
 # Build
 dist/
 *.local
+# Caché incremental de TypeScript (`tsc -b`). Se regenera sola y cambia en
+# cada compilación: en el repo solo da conflictos.
+*.tsbuildinfo
 
 # Variables de entorno (la plantilla sí se sube)
 .env
@@ -30,6 +33,8 @@ npm-debug.log*
 # Editor y sistema
 .vscode/*
 !.vscode/extensions.json
+# Ajustes del editor que protegen las migraciones (ver el propio archivo).
+!.vscode/settings.json
 .idea/
 .DS_Store
 Thumbs.db
@@ -41,5 +46,4 @@ CLAUDE.local.md
 .mcp.json
 
 # Material de referencia y borradores
-github/
 design/

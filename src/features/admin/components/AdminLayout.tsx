@@ -1,5 +1,7 @@
 import { Suspense } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { ErrorBoundary } from '../../../components/layout/ErrorBoundary'
+import { ErrorFallback } from '../../../components/layout/ErrorFallback'
 import { SkipLink } from '../../../components/layout/SkipLink'
 import { ThemeToggle } from '../../../components/layout/ThemeToggle'
 import { Highlight } from '../../../components/ui/Highlight'
@@ -92,9 +94,25 @@ export function AdminLayout() {
           que hay un instante sin nada que pintar. La cabecera de arriba ya está
           puesta, de modo que esto solo reserva el sitio del contenido.
         */}
-        <Suspense fallback={<CargandoPagina />}>
-          <Outlet />
-        </Suspense>
+        {/*
+          Dentro del <main> y no envolviendo el layout entero: así un fallo de
+          una página del panel deja la cabecera en pie, con sus enlaces y el
+          botón de salir. Si envolviera todo, un error en el formulario te
+          dejaría sin forma de cerrar sesión.
+        */}
+        <ErrorBoundary
+          fallback={
+            <ErrorFallback
+              destino="/admin"
+              destinoLabel="Volver al panel"
+              idPrefijo="admin-error"
+            />
+          }
+        >
+          <Suspense fallback={<CargandoPagina />}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   )

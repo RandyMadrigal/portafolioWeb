@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!--
+      El rombo de decisión, dibujado con el mismo Rough.js que el resto (lo
+      genera `npm run favicon`). Es SVG: pesa 1,7 KB, se ve nítido en
+      cualquier tamaño y cambia el color del trazo con el tema del sistema.
+      Safari anterior a 16.4 no lo entiende y enseña su icono por defecto;
+      no se le pone un PNG de respaldo porque nadie mira la pestaña de un
+      navegador de 2022 para decidir si te llama.
+    -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!--
       Estos metatags son los que leen WhatsApp, LinkedIn, Facebook y Slack al
       previsualizar el enlace. Esos lectores NO ejecutan JavaScript: solo ven
       este archivo, así que lo que no esté escrito aquí no existe para ellos.

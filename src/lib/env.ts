@@ -14,6 +14,34 @@
  * la pena, y así queda solo en el paquete del panel.
  */
 const SECRET_KEY_PREFIX = 'sb_secret_'
+
+/**
+ * El rol que lleva dentro la clave secreta antigua. Las claves de antes son
+ * JWT, no cadenas con prefijo, así que mirar solo `sb_secret_` dejaba pasar
+ * justo la que más daño hace: `service_role` se salta RLS entero.
+ */
+const ROL_SECRETO = 'service_role'
+
+/**
+ * El `role` que declara una clave de Supabase en formato JWT, o null si no lo
+ * es. No comprueba la firma, y no hace falta: aquí no se está autenticando a
+ * nadie, solo se mira qué dice la clave de sí misma para no publicarla.
+ */
+function rolDelJwt(clave: string): string | null {
+  const partes = clave.split('.')
+  if (partes.length !== 3) return null
+
+  try {
+    // base64url -> base64: el JWT cambia dos caracteres y se come el relleno.
+    const base64 = partes[1]!.replace(/-/g, '+').replace(/_/g, '/')
+    const relleno = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')
+    const carga = JSON.parse(atob(relleno)) as Record<string, unknown>
+    return typeof carga.role === 'string' ? carga.role : null
+  } catch {
+    // Tiene tres partes pero no es un JWT legible: no es asunto de esta red.
+    return null
+  }
+}
 const FORMATO_WHATSAPP = /^\d{8,15}$/
 
 export interface Env {
@@ -51,8 +79,11 @@ export function validarEnv(crudo: Record<string, unknown>): Resultado {
     errores.push(
       '  · VITE_SUPABASE_PUBLISHABLE_KEY: Falta VITE_SUPABASE_PUBLISHABLE_KEY (Supabase → Settings → API).',
     )
-  } else if (clave.startsWith(SECRET_KEY_PREFIX)) {
-    // Red de seguridad: la clave secreta se salta RLS y no puede viajar al navegador.
+  } else if (clave.startsWith(SECRET_KEY_PREFIX) || rolDelJwt(clave) === ROL_SECRETO) {
+    // Red de seguridad: la clave secreta se salta RLS y no puede viajar al
+    // navegador. Se miran las dos formas, la nueva (`sb_secret_…`) y la vieja
+    // (un JWT que declara `service_role`), porque los proyectos antiguos
+    // siguen dando la segunda y pasaba el filtro sin que nadie se enterara.
     errores.push(
       '  · VITE_SUPABASE_PUBLISHABLE_KEY: VITE_SUPABASE_PUBLISHABLE_KEY contiene una clave secreta. En el frontend solo va la pública.',
     )

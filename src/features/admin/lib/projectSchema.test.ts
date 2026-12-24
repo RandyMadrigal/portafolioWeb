@@ -121,6 +121,48 @@ describe('projectSchema', () => {
     })
   })
 
+  describe('repo · el nombre, o una URL de tu GitHub (CHECK projects_repo_formato)', () => {
+    it('acepta el nombre del repo a secas', () => {
+      for (const repo of ['life_goes_on', 'Markdown-Previewer', 'drum-machine', 'game']) {
+        expect(camposConError({ repo })).toEqual([])
+      }
+    })
+
+    /** Tres de los diez proyectos están guardados con la URL entera. */
+    it('acepta la URL entera cuando es de tu propio GitHub', () => {
+      for (const repo of [
+        'https://github.com/RandyMadrigal/jtvMultiserviceApp',
+        'https://github.com/RandyMadrigal/LoveList',
+        'https://github.com/RandyMadrigal/life_goes_on',
+      ]) {
+        expect(camposConError({ repo })).toEqual([])
+      }
+    })
+
+    /*
+     * El motivo del CHECK: antes solo se miraba la longitud, así que aquí
+     * cabía cualquier dirección y «Ver código» llevaba a donde fuera.
+     */
+    it('rechaza una dirección que no sea de tu GitHub', () => {
+      for (const repo of [
+        'https://evil.com/phishing',
+        'https://github.com/otro-usuario/repo',
+        'https://github.com/RandyMadrigal/../otro-usuario/repo',
+        'http://github.com.evil.com/RandyMadrigal/x',
+        'javascript:alert(1)',
+        '//evil.com',
+        'con espacio',
+        'carpeta/repo',
+      ]) {
+        expect(camposConError({ repo })).toContain('repo')
+      }
+    })
+
+    it('rechaza el vacío', () => {
+      expect(camposConError({ repo: '   ' })).toContain('repo')
+    })
+  })
+
   describe('technologies · cardinality between 1 and 12', () => {
     it('rechaza la lista vacía', () => {
       expect(camposConError({ technologies: [] })).toContain('technologies')
@@ -209,6 +251,19 @@ describe('projectSchema', () => {
 
     it('rechaza una URL completa', () => {
       expect(camposConError({ image_path: 'https://otro.com/foto.png' })).toContain('image_path')
+    })
+
+    /*
+     * Con mayúsculas también. Hasta el 24 dic 2026 el regex y su CHECK gemelo
+     * eran sensibles a ellas, así que `HTTPS://` se colaba por los dos. No
+     * llegó a tener consecuencia, porque `getMediaUrl()` concatena la ruta y no
+     * puede salir del dominio de Supabase, pero una regla que se esquiva
+     * cambiando una letra no es una regla.
+     */
+    it('rechaza una URL completa escrita en mayúsculas', () => {
+      for (const image_path of ['HTTPS://otro.com/foto.png', 'Https://otro.com/x.png']) {
+        expect(camposConError({ image_path })).toContain('image_path')
+      }
     })
 
     it('rechaza saltos de directorio', () => {

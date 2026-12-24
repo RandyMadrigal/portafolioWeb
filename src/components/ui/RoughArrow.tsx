@@ -9,7 +9,8 @@ const HEAD_RATIO = 0.3
 /** Apertura de cada trazo de la punta respecto a la línea, en radianes (unos 29°). */
 const HEAD_ANGLE = 0.5
 
-type CurveDirection = 'curve-down-left' | 'curve-down-right' | 'curve-up'
+type CurveDirection =
+  'curve-down-left' | 'curve-down-right' | 'curve-up' | 'elbow-down-left' | 'elbow-down-right'
 type ArrowDirection = 'right' | 'down' | CurveDirection
 
 /** Punta de la flecha y dirección (sin normalizar) con la que llega a ella. */
@@ -27,7 +28,8 @@ interface RoughArrowProps {
    * "down" para los flujos que pasan a verticales por debajo de md (ver reglas responsive).
    * "curve-down-left" baja desde arriba a la derecha hacia la izquierda (retornos y notas);
    * "curve-down-right" es su espejo: baja desde arriba a la izquierda hacia la derecha;
-   * "curve-up" sube desde abajo a la derecha hacia la caja de arriba (bucles).
+   * "curve-up" sube desde abajo a la derecha hacia la caja de arriba (bucles);
+   * "elbow-*" salen en horizontal y bajan, con la punta hacia abajo (diálogos).
    */
   direction?: ArrowDirection
   color?: 'red' | 'ink'
@@ -84,6 +86,22 @@ const CURVES: Record<
     control: { x: m, y: h / 2 },
     end: { x: w / 2, y: m },
   }),
+
+  /*
+   * Codos: salen en horizontal desde una forma y bajan hasta lo que haya
+   * debajo. Con el punto de control en la esquina superior, la tangente final
+   * queda vertical, así que la punta apunta hacia abajo.
+   */
+  'elbow-down-left': (w, h, m) => ({
+    start: { x: w - m, y: m },
+    control: { x: m, y: m },
+    end: { x: m, y: h - m },
+  }),
+  'elbow-down-right': (w, h, m) => ({
+    start: { x: m, y: m },
+    control: { x: w - m, y: m },
+    end: { x: w - m, y: h - m },
+  }),
 }
 
 /** Dibuja el cuerpo de la flecha y devuelve dónde acaba, para colocar la punta. */
@@ -109,6 +127,14 @@ function appendBody(
   }
 
   const { start, control, end } = CURVES[direction](width, height, margin)
+
+  if (direction === 'elbow-down-left' || direction === 'elbow-down-right') {
+    // El codo son dos trazos rectos, no una curva: el diseño lo dibuja así,
+    // saliendo en horizontal y bajando a plomo hasta el botón.
+    svg.appendChild(rc.line(start.x, start.y, control.x, control.y, options))
+    svg.appendChild(rc.line(control.x, control.y, end.x, end.y, options))
+    return { x: end.x, y: end.y, dirX: 0, dirY: 1 }
+  }
 
   svg.appendChild(
     rc.path(`M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`, options),

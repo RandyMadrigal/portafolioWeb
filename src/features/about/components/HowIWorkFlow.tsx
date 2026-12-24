@@ -42,8 +42,20 @@ export function HowIWorkFlow() {
       {FLOW.question}
     </RoughDiamond>
   )
+  /*
+   * 132 px por debajo de `sm`, no 96: en la columna del «no» la caja se queda
+   * en 159 px de ancho a 360 y «probar y corregir» pasa a dos líneas, que
+   * empujan el detalle fuera del recuadro. Medido: el contenido pide 132 a 360
+   * y 390, y vuelve a caber en 96 desde 430, donde el título entra en una sola
+   * línea. Se deja la caja más alta en todo el tramo estrecho porque un hueco
+   * de más dentro del recuadro no se nota y un texto fuera sí.
+   */
   const fix = (
-    <FlowCard id="work-fix" title={FLOW.fix.title} className="h-24 w-full shrink-0 xl:w-56">
+    <FlowCard
+      id="work-fix"
+      title={FLOW.fix.title}
+      className="h-24 w-full shrink-0 max-sm:h-33 xl:w-56"
+    >
       {FLOW.fix.detail}
     </FlowCard>
   )
@@ -101,17 +113,32 @@ export function HowIWorkFlow() {
         <RoughArrow id="work-arrow-3-sm" direction="down" className="h-10 w-10" />
         {decision}
 
-        <Label>no</Label>
-        <RoughArrow id="work-arrow-no-sm" direction="down" className="h-10 w-10" />
-        {fix}
-        <div className="flex items-center gap-2">
-          <RoughArrow id="work-arrow-back-sm" direction="curve-up" className="h-20 w-16" />
-          <RedNote>{FLOW.backNote}</RedNote>
-        </div>
+        {/*
+          Las dos salidas del rombo, cada una en su columna: el «no» baja a
+          «probar y corregir» y vuelve a «construir»; el «sí» sigue recto hasta
+          «publicar». En una sola columna el «sí» quedaba colgando de la caja de
+          corregir, que no decide nada, y el ciclo no se cerraba.
+        */}
+        <div className="grid w-full grid-cols-[1fr_auto] items-stretch gap-x-2 sm:gap-x-4">
+          <div className="flex flex-col items-center gap-1">
+            <Label>no</Label>
+            <RoughArrow id="work-arrow-no-sm" direction="down" className="h-10 w-10" />
+            {fix}
+            {/* La vuelta al principio: la flecha sube y la nota dice adónde. */}
+            <div className="mt-1 flex w-full flex-col items-start gap-0.5">
+              <RoughArrow id="work-arrow-back-sm" direction="curve-up" className="h-16 w-12" />
+              <RedNote>{FLOW.backNote}</RedNote>
+            </div>
+          </div>
 
-        <Label>sí</Label>
-        <RoughArrow id="work-arrow-yes-sm" direction="down" className="h-10 w-10" />
-        {end}
+          {/* La flecha del «sí» crece hasta donde haga falta para que «publicar»
+              cierre el diagrama a la altura del final del otro camino. */}
+          <div className="flex flex-col items-center gap-1">
+            <Label>sí</Label>
+            <RoughArrow id="work-arrow-yes-sm" direction="down" className="w-10 min-h-16 flex-1" />
+            {end}
+          </div>
+        </div>
       </div>
     </section>
   )

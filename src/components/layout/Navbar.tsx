@@ -1,30 +1,20 @@
-import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
+import { PROFILE } from '../../data/profile'
 import { Highlight } from '../ui/Highlight'
-import { HamburgerIcon } from './HamburgerIcon'
-import { MobileMenu, type NavLinkItem } from './MobileMenu'
 import { ThemeToggle } from './ThemeToggle'
-
-const NAV_LINKS: NavLinkItem[] = [
-  { to: '/', label: 'Inicio' },
-  { to: '/proyectos', label: 'Proyectos' },
-  { to: '/sobre-mi', label: 'Sobre mí' },
-]
+import { NAV_LINKS } from './nav-links'
 
 export function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-
   return (
     <header>
-      <div className="mx-auto flex max-w-285 items-center justify-between gap-4 px-5 py-4 lg:px-17.5">
-        <NavLink
-          to="/"
-          className="focus-ring font-marker text-xl"
-          onClick={() => setIsMenuOpen(false)}
-        >
-          Randy Madrigal
+      <div className="mx-auto flex max-w-320 items-center justify-between gap-4 px-5 py-3 md:pt-4 md:pb-8 lg:px-17.5">
+        {/* La marca y no el nombre: el hero, justo debajo, ya dice «Randy
+            Madrigal» en grande, y repetirlo aquí no añade nada. */}
+        <NavLink to="/" className="focus-ring font-marker flex min-h-11 items-center text-xl">
+          {PROFILE.brand}
         </NavLink>
 
+        {/* En móvil la navegación está abajo, en BottomNav. */}
         <nav className="hidden items-center gap-6 md:flex" aria-label="Principal">
           {NAV_LINKS.map((link) => (
             <NavLink
@@ -38,22 +28,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            type="button"
-            className="focus-ring flex h-11 w-11 items-center justify-center md:hidden"
-            aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={isMenuOpen}
-            onClick={() => setIsMenuOpen((open) => !open)}
-          >
-            <HamburgerIcon />
-          </button>
-        </div>
-      </div>
-
-      <div className="px-5 pb-4 lg:px-17.5">
-        <MobileMenu isOpen={isMenuOpen} links={NAV_LINKS} onNavigate={() => setIsMenuOpen(false)} />
+        <ThemeToggle />
       </div>
     </header>
   )

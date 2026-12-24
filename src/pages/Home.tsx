@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { DrawOnView } from '../components/ui/DrawOnView'
+import { ScrollFlowLine } from '../features/home/components/ScrollFlowLine'
 import { Button } from '../components/ui/Button'
 import { renderWithHighlight } from '../components/ui/Highlight'
 import { PseudocodeBlock } from '../components/ui/PseudocodeBlock'
@@ -16,21 +18,47 @@ function Home() {
   const whatsappUrl = getWhatsappUrl(PROFILE.whatsappMessage)
 
   return (
-    <div className="flex flex-col gap-16">
+    <ScrollFlowLine>
       <section className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center lg:pt-4">
-        <div className="flex flex-col items-center gap-6">
-          <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-center lg:gap-8">
-            <div className="relative flex flex-col items-center gap-2">
-              <RoughOval id="hero-start" className="h-16 w-32">
-                inicio
-              </RoughOval>
-              <RoughArrow id="hero-arrow-start" direction="down" color="ink" className="h-8 w-8" />
-              <RoughDiamond id="hero-diamond" className="h-45 w-45">
+        <DrawOnView className="flex flex-col items-center gap-6">
+          <div className="flex flex-col items-center gap-1 lg:flex-row lg:items-start lg:gap-8">
+            <div className="relative flex flex-col items-center gap-1 lg:gap-2">
+              {/* Primera parada de la línea que baja por el margen. */}
+              <div data-flow-stop>
+                <RoughOval id="hero-start" className="h-13 w-29 lg:h-16 lg:w-32">
+                  inicio
+                </RoughOval>
+              </div>
+              <RoughArrow
+                id="hero-arrow-start"
+                direction="down"
+                color="ink"
+                className="h-6 w-8 lg:h-8"
+              />
+              {/* Ancho y bajo: la pregunta cabe mejor a lo largo que a lo alto.
+                  Índice de contención medido: 0.85. Con los 180x180 de antes era
+                  1.12, o sea que el texto se salía por las puntas. */}
+              <RoughDiamond id="hero-diamond" className="h-36 w-64 lg:h-40">
                 {PROFILE.decisionQuestion}
               </RoughDiamond>
-              <span className="font-marker text-red text-[19px]">no</span>
-              <RoughArrow id="hero-arrow-no" direction="down" color="ink" className="h-8 w-8" />
-              <RoughBox id="hero-not-taken" variant="not-taken" className="h-40 w-56">
+
+              {/*
+                La rama "no" solo existe en escritorio. Apilada en vertical, el "sí"
+                parecía salir de la caja del "no", y el botón "Ver proyectos" ya
+                lleva al mismo sitio.
+              */}
+              <span className="font-marker text-red hidden text-[19px] lg:block">no</span>
+              <RoughArrow
+                id="hero-arrow-no"
+                direction="down"
+                color="ink"
+                className="hidden h-8 w-8 lg:block"
+              />
+              <RoughBox
+                id="hero-not-taken"
+                variant="not-taken"
+                className="hidden h-20 w-56 lg:block"
+              >
                 <Link
                   to="/proyectos"
                   className="focus-ring flex h-full w-full items-center justify-center text-center"
@@ -43,22 +71,30 @@ function Home() {
                 El camino "no" no muere en su caja: una curva lo devuelve a la caja
                 principal, como en el diseño. Solo existe en escritorio, donde hay
                 un hueco entre las dos columnas por el que pasar.
+
+                `top-90` (360 px) es donde queda la caja "no" con esta columna:
+                óvalo 64 + flecha 32 + rombo 160 + "no" 28 + flecha 32, más los
+                `gap-2`. Si cambia el alto de alguna de esas formas, hay que
+                recalcularlo.
               */}
               <RoughArrow
                 id="hero-arrow-not-taken"
                 direction="curve-down-right"
                 color="ink"
-                className="hidden lg:absolute lg:-right-32 lg:bottom-27 lg:block lg:h-12 lg:w-32"
+                className="hidden lg:absolute lg:top-90 lg:-right-32 lg:block lg:h-12 lg:w-32"
               />
             </div>
 
-            <div className="flex flex-col items-center gap-1 lg:flex-row">
+            {/* `mt-43` (172 px) deja el "sí" a la altura del centro del rombo:
+                óvalo 64 + flecha 32 + sus `gap-2`, más la mitad de los 160 del
+                rombo. Va atado al alto del rombo de arriba. */}
+            <div className="flex items-center gap-1 lg:mt-43">
               <span className="font-marker text-red text-[19px]">sí</span>
               <RoughArrow
                 id="hero-arrow-yes-mobile"
                 direction="down"
                 color="ink"
-                className="h-8 w-8 lg:hidden"
+                className="h-6 w-8 lg:hidden"
               />
               <RoughArrow
                 id="hero-arrow-yes-desktop"
@@ -72,7 +108,7 @@ function Home() {
               <RoughBox
                 id="hero-main"
                 className="h-auto w-full max-w-130 sm:w-130"
-                contentClassName="flex h-full flex-col items-start gap-3 p-6 text-justify"
+                contentClassName="flex h-full flex-col items-start gap-3 p-4 text-left lg:p-6"
               >
                 <p className="font-daughter text-soft text-xl">{PROFILE.heroEyebrow}</p>
                 {/* Escala del diseño: 52 px en móvil y 84 px en escritorio, interlineado 0.95. */}
@@ -82,12 +118,14 @@ function Home() {
                 <p className="font-daughter text-xl leading-relaxed">
                   {renderWithHighlight(PROFILE.heroDescription, PROFILE.heroHighlight)}
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  <Button id="hero-cta-projects" variant="primary" to="/proyectos">
+                {/* Una sola fila en móvil, con menos hueco: ver el comentario
+                    de `shareRow` en Button sobre los dos píxeles que faltaban. */}
+                <div className="flex w-full gap-2 sm:flex-wrap sm:gap-3">
+                  <Button id="hero-cta-projects" variant="primary" to="/proyectos" shareRow>
                     Ver proyectos
                   </Button>
                   {whatsappUrl && (
-                    <Button id="hero-cta-contact" variant="secondary" href={whatsappUrl}>
+                    <Button id="hero-cta-contact" variant="secondary" href={whatsappUrl} shareRow>
                       Escríbeme
                     </Button>
                   )}
@@ -109,17 +147,17 @@ function Home() {
                 code={PROFILE.heroPseudocode.code}
                 highlight={PROFILE.heroPseudocode.highlight}
                 size="compact"
-                className="w-full lg:absolute lg:-top-28 lg:-right-4 lg:z-10 lg:w-64 lg:rotate-2 xl:-top-15 xl:-right-24"
+                className="hidden lg:absolute lg:-top-14 lg:-right-4 lg:z-10 lg:block lg:w-64 lg:rotate-2 xl:-top-15 xl:-right-24"
               />
             </div>
           </div>
-        </div>
+        </DrawOnView>
       </section>
 
       <FeaturedProjectsSection />
       <SkillsSection />
       <ContactSection />
-    </div>
+    </ScrollFlowLine>
   )
 }
 

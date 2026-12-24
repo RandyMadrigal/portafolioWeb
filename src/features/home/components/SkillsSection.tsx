@@ -1,15 +1,8 @@
-import { PseudocodeBlock } from '../../../components/ui/PseudocodeBlock'
+import { DrawOnView } from '../../../components/ui/DrawOnView'
 import { SectionTitle } from '../../../components/ui/SectionTitle'
 import { PROFILE } from '../../../data/profile'
 import { useInView } from '../../../hooks/useInView'
-
-const SKILLS_CODE = [
-  'habilidades = {',
-  ...Object.entries(PROFILE.skills.layers).map(
-    ([layer, tools]) => `  ${layer}: ${tools.join(', ')}`,
-  ),
-  '}',
-].join('\n')
+import { SkillsBlock } from './SkillsBlock'
 
 export function SkillsSection() {
   const { ref, isInView } = useInView<HTMLElement>()
@@ -26,12 +19,9 @@ export function SkillsSection() {
         <p className="font-daughter text-lg leading-relaxed">{PROFILE.skills.intro}</p>
       </div>
 
-      <PseudocodeBlock
-        id="skills-pseudocode"
-        filename={PROFILE.skills.pseudoFilename}
-        code={SKILLS_CODE}
-        className="w-full lg:w-3/5"
-      />
+      <DrawOnView className="w-full lg:w-3/5">
+        <SkillsBlock className="w-full" />
+      </DrawOnView>
     </section>
   )
 }

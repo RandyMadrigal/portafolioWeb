@@ -26,6 +26,23 @@ interface ButtonProps {
   href?: string
   onClick?: () => void
   type?: ButtonHTMLAttributes<HTMLButtonElement>['type']
+  /** Solo para el botón de verdad: evita el doble envío mientras se guarda. */
+  disabled?: boolean
+  /**
+   * Nombre accesible, obligatorio cuando el contenido es solo un icono: sin
+   * esto, un lector de pantalla anuncia el enlace sin decir a dónde lleva.
+   */
+  ariaLabel?: string
+  /**
+   * En móvil se encoge para compartir la fila con otro botón. El contenedor
+   * tiene que ser un `flex` sin salto de línea por debajo de `sm`.
+   *
+   * El relleno baja a 10 px por lado, no a 12: medido a 360 px, «Ver
+   * proyectos» y «Escríbeme» necesitan 273 px para no partirse y el
+   * contenedor da 271. Dos píxeles bastaban para que el primero cayera a dos
+   * renglones y la fila midiera 80 px en vez de 52.
+   */
+  shareRow?: boolean
   className?: string
 }
 
@@ -37,6 +54,9 @@ export function Button({
   href,
   onClick,
   type = 'button',
+  disabled = false,
+  ariaLabel,
+  shareRow = false,
   className,
 }: ButtonProps) {
   const [isHovered, setIsHovered] = useState(false)
@@ -67,8 +87,9 @@ export function Button({
 
   const svgRef = useRoughShape(draw)
 
-  const sharedClassName = `font-daughter focus-ring relative inline-flex min-h-11 items-center justify-center px-6.5 py-3 text-[21px] transition-[filter] hover:brightness-95 ${className ?? ''}`
+  const sharedClassName = `font-daughter focus-ring relative inline-flex min-h-11 items-center justify-center px-6.5 py-3 text-[21px] transition-[filter] hover:brightness-95 ${disabled ? 'cursor-not-allowed opacity-60' : ''} ${shareRow ? 'max-sm:flex-auto max-sm:px-2.5 max-sm:text-lg' : ''} ${className ?? ''}`
   const sharedStyle = variant === 'primary' ? { color: HL_TEXT_COLOR } : undefined
+  const sharedProps = { className: sharedClassName, style: sharedStyle, 'aria-label': ariaLabel }
   const sharedHandlers = {
     onMouseEnter: () => setIsHovered(true),
     onMouseLeave: () => setIsHovered(false),
@@ -82,7 +103,7 @@ export function Button({
 
   if (to) {
     return (
-      <Link to={to} className={sharedClassName} style={sharedStyle} {...sharedHandlers}>
+      <Link to={to} {...sharedProps} {...sharedHandlers}>
         {content}
       </Link>
     )
@@ -90,27 +111,14 @@ export function Button({
 
   if (href) {
     return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className={sharedClassName}
-        style={sharedStyle}
-        {...sharedHandlers}
-      >
+      <a href={href} target="_blank" rel="noreferrer" {...sharedProps} {...sharedHandlers}>
         {content}
       </a>
     )
   }
 
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      className={sharedClassName}
-      style={sharedStyle}
-      {...sharedHandlers}
-    >
+    <button type={type} onClick={onClick} disabled={disabled} {...sharedProps} {...sharedHandlers}>
       {content}
     </button>
   )

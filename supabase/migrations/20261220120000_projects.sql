@@ -11,6 +11,7 @@
 -- Tabla
 -- ---------------------------------------------------------------------------
 
+
 create table if not exists public.projects (
   id           uuid        primary key default gen_random_uuid(),
   name         text        not null,
@@ -42,16 +43,20 @@ create table if not exists public.projects (
   constraint projects_technologies_len check (cardinality(technologies) between 1 and 12),
   constraint projects_sort_order_positive check (sort_order >= 0),
 
-  -- image_path guarda la ruta DENTRO del bucket, nunca una URL completa ni un
-  -- salto de directorio.
-  constraint projects_image_path_relative check (
-    image_path is null or (image_path !~ '^[a-z]+://' and image_path !~ '\.\.')
-  ),
+-- image_path guarda la ruta DENTRO del bucket, nunca una URL completa ni un
+-- salto de directorio.
+constraint projects_image_path_relative check (
+    image_path is null
+    or (
+        image_path ! ~ '^[a-z]+://'
+        and image_path ! ~ '\.\.'
+    )
+),
 
-  -- flow es opcional (los proyectos de práctica no tienen uno), pero si existe
-  -- debe traer las cuatro etapas que dibuja la página de detalle. Sin este
-  -- CHECK, jsonb aceptaría cualquier cosa.
-  constraint projects_flow_shape check (
+-- flow es opcional (los proyectos de práctica no tienen uno), pero si existe
+-- debe traer las cuatro etapas que dibuja la página de detalle. Sin este
+-- CHECK, jsonb aceptaría cualquier cosa.
+constraint projects_flow_shape check (
     flow is null or (
       jsonb_typeof(flow) = 'object'
       and flow ? 'problem'
@@ -63,8 +68,7 @@ create table if not exists public.projects (
 );
 
 -- La consulta pública es "visibles, en orden": este índice la cubre entera.
-create index if not exists projects_visible_sort_idx
-  on public.projects (visible, sort_order);
+create index if not exists projects_visible_sort_idx on public.projects (visible, sort_order);
 
 -- ---------------------------------------------------------------------------
 -- updated_at automático (no cabe en un CHECK, va en trigger)
@@ -94,13 +98,13 @@ alter table public.projects enable row level security;
 
 -- Cualquiera lee los proyectos visibles.
 drop policy if exists projects_select_visible on public.projects;
-create policy projects_select_visible
-  on public.projects for select
-  to anon, authenticated
-  using (visible = true);
 
--- Chan además lee los ocultos (las políticas permisivas se suman con OR).
+create policy projects_select_visible on public.projects for
+select to anon, authenticated using (visible = true);
+
+-- admin además lee los ocultos (las políticas permisivas se suman con OR).
 drop policy if exists projects_select_owner on public.projects;
+
 create policy projects_select_owner
   on public.projects for select
   to authenticated
@@ -108,12 +112,14 @@ create policy projects_select_owner
 
 -- Y es el único que escribe.
 drop policy if exists projects_insert_owner on public.projects;
+
 create policy projects_insert_owner
   on public.projects for insert
   to authenticated
   with check (auth.uid() = '5bb4de8e-6bcc-4762-8449-9534f1c114cd'::uuid);
 
 drop policy if exists projects_update_owner on public.projects;
+
 create policy projects_update_owner
   on public.projects for update
   to authenticated
@@ -121,6 +127,7 @@ create policy projects_update_owner
   with check (auth.uid() = '5bb4de8e-6bcc-4762-8449-9534f1c114cd'::uuid);
 
 drop policy if exists projects_delete_owner on public.projects;
+
 create policy projects_delete_owner
   on public.projects for delete
   to authenticated
@@ -141,12 +148,12 @@ values (
 on conflict (id) do nothing;
 
 drop policy if exists project_media_public_read on storage.objects;
-create policy project_media_public_read
-  on storage.objects for select
-  to anon, authenticated
-  using (bucket_id = 'project-media');
+
+create policy project_media_public_read on storage.objects for
+select to anon, authenticated using (bucket_id = 'project-media');
 
 drop policy if exists project_media_owner_insert on storage.objects;
+
 create policy project_media_owner_insert
   on storage.objects for insert
   to authenticated
@@ -156,6 +163,7 @@ create policy project_media_owner_insert
   );
 
 drop policy if exists project_media_owner_update on storage.objects;
+
 create policy project_media_owner_update
   on storage.objects for update
   to authenticated
@@ -165,6 +173,7 @@ create policy project_media_owner_update
   );
 
 drop policy if exists project_media_owner_delete on storage.objects;
+
 create policy project_media_owner_delete
   on storage.objects for delete
   to authenticated

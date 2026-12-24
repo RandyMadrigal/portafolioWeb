@@ -4,36 +4,40 @@ import { Button } from '../components/ui/Button'
 import { PageTitle } from '../components/ui/PageTitle'
 import { RoughArrow } from '../components/ui/RoughArrow'
 import { RoughBox } from '../components/ui/RoughBox'
-import { RoughCheckbox } from '../components/ui/RoughCheckbox'
 import { RoughDiamond } from '../components/ui/RoughDiamond'
 import { RoughOval } from '../components/ui/RoughOval'
 import { PROFILE } from '../data/profile'
-import { FeaturedProjectsSkeletonCard } from '../features/projects/components/FeaturedProjectsSkeletonCard'
+import { MobileTechFilter } from '../features/projects/components/MobileTechFilter'
+import { MoreOnGithub } from '../features/projects/components/MoreOnGithub'
 import { PracticeProjectsSection } from '../features/projects/components/PracticeProjectsSection'
 import { ProjectCard } from '../features/projects/components/ProjectCard'
+import { ProjectCardSkeleton } from '../features/projects/components/ProjectCardSkeleton'
+import { TechCheckboxes } from '../features/projects/components/TechCheckboxes'
 import { useProjects } from '../features/projects/hooks/useProjects'
+import { filtrarPorTecnologia } from '../features/projects/lib/tech-filter'
 import { useInView } from '../hooks/useInView'
 
-const FILTER_OPTIONS = PROFILE.projectsPage.filterOptions
-const SKELETON_COUNT = 4
+/**
+ * Tantas tarjetas como proyectos destacados hay hoy, para que el esqueleto
+ * ocupe las mismas filas de la rejilla. Si cambia el número de destacados hay
+ * que subirlo, o la página dará un salto al llegar los datos.
+ */
+const SKELETON_COUNT = 3
 
 function ProjectsPage() {
   const [selectedTechs, setSelectedTechs] = useState<string[]>([])
   const { data: projects, isLoading, isError, refetch } = useProjects()
   const { ref, isInView } = useInView<HTMLElement>()
 
-  const toggleTech = (tech: string) => {
-    setSelectedTechs((current) =>
-      current.includes(tech) ? current.filter((item) => item !== tech) : [...current, tech],
-    )
-  }
+  const filteredProjects = projects && filtrarPorTecnologia(projects, selectedTechs)
 
-  const filteredProjects =
-    selectedTechs.length === 0
-      ? projects
-      : projects?.filter((project) =>
-          project.technologies.some((tech) => selectedTechs.includes(tech)),
-        )
+  /*
+   * Las dos secciones salen de la misma consulta, repartidas por `featured`:
+   * una sola petición y un solo sitio donde se aplica el filtro, para que
+   * elegir una tecnología afecte a las dos listas por igual.
+   */
+  const destacados = filteredProjects?.filter((project) => project.featured) ?? []
+  const otros = filteredProjects?.filter((project) => !project.featured) ?? []
 
   return (
     <div className="flex flex-col gap-16">
@@ -45,8 +49,10 @@ function ProjectsPage() {
       >
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
           <div className="flex flex-col items-start gap-4 lg:w-1/2">
-            {/* El enlace envuelve al óvalo para que el área táctil sea la forma entera (44 px). */}
-            <Link to="/" className="focus-ring inline-block">
+            {/* El enlace envuelve al óvalo para que el área táctil sea la forma
+                entera (44 px). En móvil no está: la barra de abajo ya lleva a
+                Inicio y siempre a la vista. */}
+            <Link to="/" className="focus-ring hidden md:inline-block">
               <RoughOval id="projects-start" className="h-16 w-32">
                 inicio
               </RoughOval>
@@ -57,44 +63,51 @@ function ProjectsPage() {
             </p>
           </div>
 
-          <div className="flex flex-col items-center gap-8 sm:flex-row sm:justify-between sm:gap-6 lg:flex-1 lg:gap-10">
-            <RoughDiamond
-              id="projects-filter-question"
-              className="h-40 w-72 shrink-0 sm:h-44 sm:w-80"
-            >
+          {/* El rombo y las casillas, desde `md`. En móvil ocupaban media
+              pantalla antes de ver un solo proyecto. */}
+          <div className="hidden items-center justify-between gap-6 md:flex lg:flex-1 lg:gap-10">
+            <RoughDiamond id="projects-filter-question" className="h-44 w-80 shrink-0">
               {PROFILE.projectsPage.filterQuestion}
             </RoughDiamond>
 
-            <fieldset className="flex flex-col gap-2">
-              <legend className="sr-only">Filtrar por tecnología</legend>
-              {FILTER_OPTIONS.map((tech) => (
-                <RoughCheckbox
-                  key={tech}
-                  id={`filter-${tech}`}
-                  label={tech}
-                  checked={selectedTechs.includes(tech)}
-                  onChange={() => toggleTech(tech)}
-                />
-              ))}
-              <RoughCheckbox
-                id="filter-all"
-                label="Todas"
-                checked={selectedTechs.length === 0}
-                onChange={() => setSelectedTechs([])}
-              />
-            </fieldset>
+            <TechCheckboxes
+              idPrefix="filter"
+              selected={selectedTechs}
+              onChange={setSelectedTechs}
+            />
           </div>
+
+          <MobileTechFilter
+            selected={selectedTechs}
+            onChange={setSelectedTechs}
+            count={filteredProjects?.length}
+            total={projects?.length}
+          />
         </div>
 
-        <RoughArrow id="projects-arrow" direction="down" className="h-10 w-10 self-center" />
+        <RoughArrow
+          id="projects-arrow"
+          direction="down"
+          className="hidden h-10 w-10 self-center md:block"
+        />
 
-        <h2 className="sr-only">Todos los proyectos</h2>
+        <h2 className="sr-only">Proyectos destacados</h2>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {isLoading &&
-            Array.from({ length: SKELETON_COUNT }).map((_, index) => (
-              <FeaturedProjectsSkeletonCard key={index} index={index} />
-            ))}
+          {isLoading && (
+            <>
+              {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+                <ProjectCardSkeleton
+                  key={index}
+                  index={index}
+                  /* Medido con los tres destacados: las etiquetas ocupan dos filas en las
+                     dos primeras, y una sola en why?, que tiene cuatro tecnologías. */
+                  masAlta={index <= 1}
+                />
+              ))}
+              <output className="sr-only">Cargando los proyectos…</output>
+            </>
+          )}
 
           {isError && (
             <div className="sm:col-span-2 lg:col-span-3">
@@ -113,33 +126,31 @@ function ProjectsPage() {
             </div>
           )}
 
-          {!isLoading && !isError && filteredProjects?.length === 0 && (
+          {!isLoading && !isError && destacados.length === 0 && (
             <p className="font-daughter sm:col-span-2 lg:col-span-3">
-              Ningún proyecto usa esa combinación de tecnologías todavía.
+              Ningún proyecto destacado usa esa combinación de tecnologías.
             </p>
           )}
 
           {!isLoading &&
             !isError &&
-            filteredProjects?.map((project) => <ProjectCard key={project.id} project={project} />)}
-
-          <RoughBox
-            id="projects-not-found-here"
-            className="h-full w-full"
-            contentClassName="flex h-full flex-col items-start justify-center gap-3 p-6 text-left"
-          >
-            <h3 className="font-marker text-xl">{PROFILE.projectsPage.notFoundHere.question}</h3>
-            <p className="font-daughter text-soft text-base">
-              {PROFILE.projectsPage.notFoundHere.text}
-            </p>
-            <Button id="projects-github-cta" variant="secondary" href={PROFILE.contactLinks.github}>
-              Ver GitHub
-            </Button>
-          </RoughBox>
+            destacados.map((project) => <ProjectCard key={project.id} project={project} />)}
         </div>
       </section>
 
-      <PracticeProjectsSection />
+      {/* El flujo no se corta en la rejilla: sigue hasta la segunda lista. */}
+      {!isError && (
+        <>
+          <RoughArrow
+            id="projects-arrow-practice"
+            direction="down"
+            className="h-10 w-10 self-center"
+          />
+          <PracticeProjectsSection projects={otros} isLoading={isLoading} />
+        </>
+      )}
+
+      <MoreOnGithub />
     </div>
   )
 }

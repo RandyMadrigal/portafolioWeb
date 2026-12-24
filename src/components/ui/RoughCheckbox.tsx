@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import type { RoughSVG } from 'roughjs/bin/svg'
 import { useRoughShape } from '../../hooks/useRoughShape'
 import { ROUGH_BASE_OPTIONS, getThemeColor, seedFromId } from '../../lib/rough-config'
+import { appendCheck } from '../../lib/rough-shapes'
 
 const BOX_STROKE_WIDTH = 2
 const CHECK_STROKE_WIDTH = 2.4
@@ -30,18 +31,12 @@ export function RoughCheckbox({ id, label, checked, onChange }: RoughCheckboxPro
       )
 
       if (checked) {
-        const checkOptions = {
+        appendCheck(rc, svg, width, height, {
           ...ROUGH_BASE_OPTIONS,
           seed: seed + 1,
           stroke: getThemeColor('red'),
           strokeWidth: CHECK_STROKE_WIDTH,
-        }
-        svg.appendChild(
-          rc.line(width * 0.2, height * 0.55, width * 0.42, height * 0.78, checkOptions),
-        )
-        svg.appendChild(
-          rc.line(width * 0.42, height * 0.78, width * 0.82, height * 0.22, checkOptions),
-        )
+        })
       }
     },
     [seed, checked],

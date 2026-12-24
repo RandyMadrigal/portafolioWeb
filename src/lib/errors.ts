@@ -46,3 +46,21 @@ export function esReintentable(error: unknown): boolean {
   if (error instanceof AppError && error.code) return !SIN_REINTENTO.has(error.code)
   return true
 }
+
+/**
+ * Supabase Auth no usa códigos de Postgres, así que tiene su propia tabla.
+ * A propósito no se distingue "correo que no existe" de "contraseña mal": eso
+ * le diría a cualquiera qué correos tienen cuenta.
+ */
+const MENSAJES_AUTH: Record<string, string> = {
+  invalid_credentials: 'Correo o contraseña incorrectos.',
+  email_not_confirmed: 'Ese correo todavía no está confirmado.',
+  over_request_rate_limit: 'Demasiados intentos. Espera un minuto y vuelve a probar.',
+  user_banned: 'Esta cuenta está bloqueada.',
+}
+
+const MENSAJE_AUTH_POR_DEFECTO = 'No se pudo entrar. Revisa tu conexión e inténtalo de nuevo.'
+
+export function mapAuthError(error: { code?: string; message?: string }): AppError {
+  return new AppError(MENSAJES_AUTH[error.code ?? ''] ?? MENSAJE_AUTH_POR_DEFECTO, error.code)
+}

@@ -5,8 +5,13 @@ interface SectionTitleProps {
 }
 
 export function SectionTitle({ children, id, className }: SectionTitleProps) {
+  /*
+   * `w-fit` y no `inline-block`: dentro de un `flex-col` el inline-block se
+   * estira a todo el ancho y el subrayado rojo salía mucho más largo que el
+   * título. `w-fit` tampoco cambia la alineación si el título va en una fila.
+   */
   return (
-    <div className={`inline-block ${className ?? ''}`}>
+    <div data-flow-stop className={`w-fit ${className ?? ''}`}>
       <h2 id={id} className="font-marker text-3xl md:text-[40px]">
         {children}
       </h2>

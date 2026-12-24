@@ -1,6 +1,6 @@
 import { mapDbError } from '../../../lib/errors'
 import { supabase } from '../../../lib/supabase'
-import type { Project } from '../types'
+import type { Project } from '../../../types/project'
 
 /**
  * Único punto de acceso a la tabla `projects`. Revisa el error que devuelve
@@ -21,8 +21,8 @@ export async function fetchProjects(): Promise<Project[]> {
   return data
 }
 
-export async function fetchFeaturedProjects(limit: number): Promise<Project[]> {
-  const { data, error } = await consultaPublica().eq('featured', true).limit(limit)
+export async function fetchFeaturedProjects(): Promise<Project[]> {
+  const { data, error } = await consultaPublica().eq('featured', true)
   if (error) throw mapDbError(error)
   return data
 }

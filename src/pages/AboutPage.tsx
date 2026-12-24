@@ -1,5 +1,6 @@
 import { Button } from '../components/ui/Button'
 import { PageTitle } from '../components/ui/PageTitle'
+import { WhatsappIcon } from '../components/ui/WhatsappIcon'
 import { PROFILE } from '../data/profile'
 import { HowIWorkFlow } from '../features/about/components/HowIWorkFlow'
 import { PhotoFrame } from '../features/about/components/PhotoFrame'
@@ -14,49 +15,42 @@ function AboutPage() {
 
   return (
     <div className="flex flex-col gap-16">
+      {/* Rejilla y no dos columnas sueltas: así la foto va entre el título y el
+          texto en móvil, y a la derecha en escritorio, sin pintarla dos veces. */}
       <section
         ref={ref}
-        className={`flex flex-col gap-8 transition-all duration-300 lg:flex-row lg:items-start lg:gap-12 ${
+        className={`flex flex-col gap-6 transition-all duration-300 lg:grid lg:grid-cols-[3fr_2fr] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-4 ${
           isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >
-        <div className="flex flex-col items-start gap-4 lg:w-3/5">
-          <PageTitle>Sobre mí</PageTitle>
+        <PageTitle>Sobre mí</PageTitle>
 
+        <PhotoFrame
+          caption={ABOUT.photoCaption}
+          className="my-2 w-full max-w-56 self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-0 lg:max-w-72 lg:self-start lg:justify-self-center"
+        />
+
+        <div className="flex flex-col items-start gap-4">
           {ABOUT.paragraphs.map((paragraph) => (
             <p
               key={paragraph.slice(0, 24)}
-              className="font-daughter max-w-[60ch] text-[19px] leading-relaxed md:text-[22px]"
+              className="font-daughter max-w-[60ch] text-[19px] leading-relaxed md:text-justify md:text-[22px]"
             >
               {paragraph}
             </p>
           ))}
 
-          <p className="font-daughter text-soft text-base">{ABOUT.placeholderNote}</p>
-
-          <div className="flex flex-wrap gap-3">
-            {PROFILE.cvPath ? (
-              <Button id="about-cv" variant="primary" href={PROFILE.cvPath}>
-                Descargar CV
-              </Button>
-            ) : (
-              <p className="font-daughter text-soft text-sm">
-                (pendiente: falta subir el CV a public/cv.pdf)
-              </p>
-            )}
-
-            {whatsappUrl && (
-              <Button id="about-contact" variant="secondary" href={whatsappUrl}>
-                Escríbeme
-              </Button>
-            )}
-          </div>
+          {whatsappUrl && (
+            <Button
+              id="about-contact"
+              variant="secondary"
+              href={whatsappUrl}
+              ariaLabel="Escríbeme por WhatsApp"
+            >
+              <WhatsappIcon className="h-8 w-8" />
+            </Button>
+          )}
         </div>
-
-        <PhotoFrame
-          caption={ABOUT.photoCaption}
-          className="w-full max-w-72 self-center lg:w-2/5 lg:self-start"
-        />
       </section>
 
       <HowIWorkFlow />

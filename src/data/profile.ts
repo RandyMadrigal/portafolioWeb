@@ -1,15 +1,23 @@
 export const PROFILE = {
   name: 'Randy Madrigal',
+  /**
+   * La marca, no la persona. Va donde se firma el sitio —el logo y el pie— y
+   * nunca en lugar del nombre: quien llega a un portafolio compara lo que ve
+   * con el CV, GitHub y LinkedIn, y ahí tiene que leer «Randy Madrigal».
+   *
+   * Texto, no enlace: el dominio todavía no existe.
+   */
+  brand: 'Rmadrigal.Dev',
   heroEyebrow: 'proceso: conocer a',
   heroDescription:
-    'Desarrollador full stack. Convierto ideas en flujos claros y luego en apps web con React, TypeScript y Node.js.',
+    'Desarrollador Full Stack. Transformo ideas en flujos claros y los convierto en aplicaciones funcionales.',
   heroHighlight: 'full stack',
   heroPseudocode: {
     filename: 'inicio.pseudo',
     code: `si: necesitas una web entonces
   diseñar(boceto)
   construir(react, node)
-  publicar(vercel)
+  publicar
 fin: si
 devolver app.lista`,
     highlight: 'app.lista',
@@ -24,9 +32,15 @@ devolver app.lista`,
     layers: {
       interfaz: ['React', 'TypeScript', 'Tailwind', 'Motion'],
       servidor: ['Node.js', 'Express', 'JWT', 'Zod'],
-      datos: ['MongoDB', 'PostgreSQL'],
+      datos: ['MongoDB', 'Mongoose', 'PostgreSQL'],
       deploy: ['Vercel', 'Railway', 'Git'],
     },
+    /**
+     * Va aparte de `layers` porque no es una tecnología sino una frase: en el
+     * bloque de habilidades las capas se pintan como etiquetas y esto no.
+     */
+    enfoque:
+      'Cada solución es diseñada a medida, porque cada cliente y cada proyecto tienen necesidades diferentes.',
   },
   projectsPage: {
     intro: 'Elige una tecnología y sigue el flujo hasta los proyectos que la usan.',
@@ -36,30 +50,31 @@ devolver app.lista`,
       question: '¿no está aquí?',
       text: 'Hay más repos públicos en GitHub. Mira el resto allí.',
     },
+    /*
+     * Solo los textos fijos de la sección. Los proyectos salen de Supabase:
+     * son los que no tienen marcada la casilla «Destacado» en el panel. Antes
+     * había aquí una lista escrita a mano que no enlazaba a ninguna parte y
+     * que no se podía cambiar sin tocar el código.
+     */
     practice: {
-      title: 'Proyectos de práctica',
-      intro: 'Los primeros pasos con React, cada uno con su demo.',
-      pseudoFilename: 'práctica.pseudo',
-      items: [
-        { name: 'Lorem Previewer', comment: 'Lorem ipsum dolor sit amet.' },
-        { name: 'Ipsum Machine', comment: 'Consectetur adipiscing elit.' },
-        { name: 'Dolor Timer', comment: 'Sed do eiusmod tempor incididunt.' },
-      ],
+      title: 'Otros proyectos',
+      intro: 'Más pequeños, pero cada uno con su demo y su código a la vista.',
+      empty: 'Todavía no hay proyectos en esta lista.',
+      showMore: 'Ver más',
     },
   },
   about: {
     // PENDIENTE: textos reales.
     paragraphs: [
-      'Soy Randy, desarrollador full stack. Me gusta empezar cada proyecto con papel y lápiz: dibujar las pantallas, pensar qué necesita la persona que lo va a usar y después escribir el código.',
-      'He hecho desde catálogos para negocios locales hasta apps que mandan correos cada mañana. Ahora busco un equipo donde seguir construyendo productos útiles.',
+      'Soy Randy Madrigal, desarrollador full stack. Me gusta entender el problema antes de empezar a programar: plasmar ideas, diseñar flujos, pensar en las personas que usarán el producto y convertir todo eso en soluciones funcionales',
+      'He trabajado en proyectos que van desde plataformas de catálogos para negocios locales hasta aplicaciones con procesos automatizados. Disfruto involucrarme en cada etapa del desarrollo, desde la idea inicial hasta su implementación. Ahora busco aportar y seguir construyendo productos que resuelvan problemas reales',
     ],
-    placeholderNote: '(Texto de ejemplo: aquí va tu historia.)',
-    photoCaption: 'tu foto aquí',
+    photoCaption: 'Randy Madrigal',
     howIWork: {
-      title: 'Cómo trabajo',
+      title: 'Flujo de trabajo',
       start: 'idea',
-      sketch: { title: 'boceto', detail: 'pantallas en papel' },
-      build: { title: 'construir', detail: 'React + Node.js' },
+      sketch: { title: 'boceto', detail: 'Diseño' },
+      build: { title: 'construir', detail: 'Stack tecnológico' },
       question: '¿funciona bien?',
       fix: { title: 'probar y corregir', detail: 'otra vuelta, sin prisa' },
       backNote: 'vuelve a construir',
@@ -83,10 +98,48 @@ devolver app.lista`,
   sugerir(inicio, proyectos)
 fin si`,
   },
-  contactQuestion: '¿tienes un proyecto o una vacante?',
+  admin: {
+    login: {
+      eyebrow: 'proceso: iniciar sesión',
+      title: 'Entrar al panel',
+      lead: 'Solo para Randy. Desde aquí se crean, ordenan y publican los proyectos del portafolio.',
+      visitar: { title: 'visitar(/admin)', detail: 'la ruta está protegida' },
+      question: '¿hay una sesión abierta?',
+      notTaken: { title: 'ir(panel)', detail: 'hoy no hay sesión' },
+      end: 'fin: al panel',
+      note: 'tras 5 intentos, espera un minuto',
+      pseudoFilename: 'login.pseudo',
+      pseudocode: `si credenciales válidas entonces
+  ir(next o /admin)
+si no
+  mostrar(error)
+  limpiar(clave)
+fin si`,
+    },
+    panel: {
+      eyebrow: 'proceso: administrar proyectos',
+      title: 'Mis proyectos',
+      lead: 'El orden de esta lista es el orden del sitio. Lo que ocultes deja de verse al instante.',
+      leadHighlight: 'orden del sitio',
+      publicados: 'Publicados',
+      ocultos: 'Ocultos',
+      ocultosNota: 'no aparecen en el sitio, pero no se pierden',
+      note: '↑ ↓ para reordenar',
+      start: 'inicio del sitio',
+      end: 'fin: sitio al día',
+      pseudoFilename: 'panel.pseudo',
+      pseudocode: `para cada proyecto en lista
+  si visible entonces
+    mostrar(en este orden)
+  fin si
+fin para`,
+    },
+  },
+  contactQuestion: '¿tienes un proyecto en mente?',
+  /** Dice a dónde lleva el botón: el de WhatsApp es solo el icono. */
+  contactText: 'Cuéntame qué necesitas  y vemos cómo puedo ayudarte.',
   contactLinks: {
     github: 'https://github.com/RandyMadrigal',
-    linkedin: null as string | null,
   },
   whatsappMessage: 'Hola Randy, quiero contarte sobre un proyecto.',
 } as const

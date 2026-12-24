@@ -4,7 +4,7 @@ import { useRoughShape } from '../../hooks/useRoughShape'
 import { ROUGH_BASE_OPTIONS, STROKE_WIDTH, getThemeColor, seedFromId } from '../../lib/rough-config'
 import { roundedRectPath } from '../../lib/svg-paths'
 
-type BoxVariant = 'default' | 'not-taken' | 'group'
+type BoxVariant = 'default' | 'not-taken' | 'group' | 'invalid'
 
 const BOX_CORNER_RADIUS = 8
 
@@ -15,6 +15,8 @@ const VARIANT_CONFIG: Record<
   default: { strokeToken: 'ink', dashed: false, filled: true },
   'not-taken': { strokeToken: 'soft', dashed: true, filled: false },
   group: { strokeToken: 'soft', dashed: true, filled: false },
+  /** Campo de formulario con error: el trazo se dibuja en rojo. */
+  invalid: { strokeToken: 'red', dashed: false, filled: true },
 }
 
 interface RoughBoxProps {

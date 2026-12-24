@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from '../lib/reduced-motion'
 
 /**
  * Umbral 0: basta con que una parte del elemento toque la pantalla.
@@ -18,13 +19,24 @@ const VIEW_ROOT_MARGIN = '0px 0px -12% 0px'
  * aparecer y desaparecer según la pantalla"). No crear observers sueltos
  * en cada componente: usar siempre este hook.
  */
-export function useInView<T extends HTMLElement>() {
+interface UseInViewOptions {
+  /**
+   * Con `true` se queda visible para siempre después de la primera vez.
+   *
+   * Es lo que quiere el dibujo de las formas: volver a trazar una caja cada
+   * vez que pasa por pantalla cansa. Las secciones no lo usan, así que siguen
+   * apareciendo y desapareciendo como hasta ahora.
+   */
+  once?: boolean
+}
+
+export function useInView<T extends HTMLElement>({ once = false }: UseInViewOptions = {}) {
   const ref = useRef<T>(null)
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [isInView, setIsInView] = useState(prefersReducedMotion)
+  const reducedMotion = prefersReducedMotion()
+  const [isInView, setIsInView] = useState(reducedMotion)
 
   useEffect(() => {
-    if (prefersReducedMotion) return
+    if (reducedMotion) return
 
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') {
@@ -33,12 +45,16 @@ export function useInView<T extends HTMLElement>() {
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry?.isIntersecting ?? true),
+      ([entry]) => {
+        const esVisible = entry?.isIntersecting ?? true
+        setIsInView(esVisible)
+        if (esVisible && once) observer.disconnect()
+      },
       { threshold: VIEW_THRESHOLD, rootMargin: VIEW_ROOT_MARGIN },
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [prefersReducedMotion])
+  }, [reducedMotion, once])
 
   return { ref, isInView } as const
 }

@@ -58,3 +58,22 @@ body {
     outline-offset: 4px;
   }
 }
+
+/*
+  Scroll suave en toda la página. Dentro de la consulta de movimiento: con
+  `prefers-reduced-motion` activo el desplazamiento tiene que ser instantáneo,
+  y `scroll-behavior` no se puede desactivar desde JavaScript.
+
+  Los saltos que no son navegación del usuario (el `scrollTo` al cambiar de
+  página) piden `behavior: 'instant'` por su cuenta para no animarse.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Con una hoja abierta, la página de detrás no se desplaza. */
+html:has(dialog[data-sheet][open]) {
+  overflow: hidden;
+}

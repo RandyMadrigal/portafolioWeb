@@ -69,4 +69,33 @@ describe('validarEnv', () => {
       expect(r.errores.join('\n')).toContain('VITE_SUPABASE_PUBLISHABLE_KEY')
     }
   })
+
+  /*
+   * Las claves de los proyectos antiguos son JWT, no cadenas con prefijo. Mirar
+   * solo `sb_secret_` dejaba pasar la que más daño hace, porque
+   * `service_role` se salta RLS entero y acabaría dentro del bundle.
+   */
+  describe('clave secreta en formato JWT (proyectos antiguos)', () => {
+    const jwtCon = (rol: string) => {
+      const b64 = (o: unknown) => btoa(JSON.stringify(o)).replace(/=+$/, '')
+      return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ role: rol })}.firma-de-mentira`
+    }
+
+    it('rechaza un JWT que declara service_role', () => {
+      const r = validarEnv({ ...VALIDO, VITE_SUPABASE_PUBLISHABLE_KEY: jwtCon('service_role') })
+      expect(r.ok).toBe(false)
+      if (!r.ok) expect(r.errores.join('')).toContain('clave secreta')
+    })
+
+    it('acepta el JWT anon, que es el público de esos proyectos', () => {
+      const r = validarEnv({ ...VALIDO, VITE_SUPABASE_PUBLISHABLE_KEY: jwtCon('anon') })
+      expect(r.ok).toBe(true)
+    })
+
+    it('no se atraganta con una clave que no es un JWT', () => {
+      for (const clave of ['sb_publishable_abc123', 'a.b.c', '...', 'eyJ-roto']) {
+        expect(validarEnv({ ...VALIDO, VITE_SUPABASE_PUBLISHABLE_KEY: clave }).ok).toBe(true)
+      }
+    })
+  })
 })

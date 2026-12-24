@@ -13,6 +13,14 @@ import { nombreCanonico } from '../../../lib/technologies'
  * el mismo commit.
  */
 
+/**
+ * El nombre de un repo de GitHub, o su URL entera en el GitHub de Chan. Gemelo
+ * del CHECK projects_repo_formato: si cambias uno, cambia el otro en el mismo
+ * commit.
+ */
+export const FORMATO_REPO =
+  /^(?:[A-Za-z0-9._-]+|https?:\/\/github\.com\/RandyMadrigal\/[A-Za-z0-9._-]+\/?)$/i
+
 export const LIMITES = {
   nombre: { min: 1, max: 80 },
   resumen: { max: 160 },
@@ -82,11 +90,24 @@ export const projectSchema = z
       .min(LIMITES.descripcion.min, 'La descripción es obligatoria.')
       .max(LIMITES.descripcion.max, `Como mucho ${LIMITES.descripcion.max} caracteres.`),
 
+    /*
+     * El nombre del repo, o su URL entera **en tu propio GitHub**. Las dos
+     * formas porque las dos están guardadas: siete proyectos tienen el nombre
+     * y tres la URL (medido el 24 dic 2026).
+     *
+     * Antes aquí solo se miraba la longitud, y `repoUrl()` devolvía tal cual
+     * cualquier cosa que empezara por http: un valor equivocado mandaba el
+     * botón «Ver código» a otro sitio. Gemelo del CHECK projects_repo_formato.
+     */
     repo: z
       .string()
       .trim()
       .min(LIMITES.repo.min, 'El repositorio es obligatorio.')
-      .max(LIMITES.repo.max, `Como mucho ${LIMITES.repo.max} caracteres.`),
+      .max(LIMITES.repo.max, `Como mucho ${LIMITES.repo.max} caracteres.`)
+      .regex(
+        FORMATO_REPO,
+        'Pon el nombre del repo (life_goes_on) o su dirección en github.com/RandyMadrigal.',
+      ),
 
     demo: vacioComoNulo.pipe(
       z.string().startsWith('https://', 'La dirección debe empezar con https://').nullable(),
@@ -145,7 +166,7 @@ export const projectSchema = z
     /** Ruta dentro del bucket, no una URL. Gemelo del CHECK projects_image_path_relative. */
     image_path: z
       .string()
-      .regex(/^(?![a-z]+:\/\/)(?!.*\.\.).+$/, 'La ruta de la imagen no es válida.')
+      .regex(/^(?![a-z]+:\/\/)(?!.*\.\.).+$/i, 'La ruta de la imagen no es válida.')
       .nullable(),
 
     featured: z.boolean(),

@@ -64,7 +64,6 @@ devolver app.lista`,
     },
   },
   about: {
-    // PENDIENTE: textos reales.
     paragraphs: [
       'Soy Randy Madrigal, desarrollador full stack. Me gusta entender el problema antes de empezar a programar: plasmar ideas, diseñar flujos, pensar en las personas que usarán el producto y convertir todo eso en soluciones funcionales',
       'He trabajado en proyectos que van desde plataformas de catálogos para negocios locales hasta aplicaciones con procesos automatizados. Disfruto involucrarme en cada etapa del desarrollo, desde la idea inicial hasta su implementación. Ahora busco aportar y seguir construyendo productos que resuelvan problemas reales',
@@ -83,6 +82,27 @@ devolver app.lista`,
   },
   /** PENDIENTE: subir el CV a public/cv.pdf y poner aquí '/cv.pdf'. */
   cvPath: null as string | null,
+  /**
+   * La pantalla que sale cuando algo revienta de verdad (`ErrorBoundary`), no
+   * cuando una dirección no existe: para eso está `notFound`.
+   *
+   * El texto no dice qué falló a propósito. El mensaje técnico va a la consola
+   * en desarrollo; a quien está mirando la página no le sirve de nada y solo
+   * consigue que parezca más grave de lo que es.
+   */
+  error: {
+    eyebrow: 'proceso: algo se rompió',
+    title: 'Esta parte del sitio dejó de responder.',
+    help: 'No es culpa tuya. Suele arreglarse volviendo a empezar; si vuelve a pasar, escríbeme.',
+    end: 'fin: volver a empezar',
+    note: 'si ves esto, algo se me escapó',
+    pseudoFilename: 'error.pseudo',
+    pseudocode: `intentar
+  pintar(página)
+si algo falla entonces
+  mostrar(esta caja)
+fin si`,
+  },
   notFound: {
     search: { title: 'buscar(ruta)' },
     question: '¿existe la página?',

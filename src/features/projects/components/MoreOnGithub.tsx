@@ -1,4 +1,5 @@
 import { Button } from '../../../components/ui/Button'
+import { GithubIcon } from '../../../components/ui/GithubIcon'
 import { RoughBox } from '../../../components/ui/RoughBox'
 import { PROFILE } from '../../../data/profile'
 
@@ -20,7 +21,10 @@ export function MoreOnGithub() {
         href={PROFILE.contactLinks.github}
         className="md:ml-auto"
       >
-        Ver GitHub
+        <span className="inline-flex items-center gap-2">
+          <GithubIcon className="h-6 w-6" />
+          {TEXTS.cta}
+        </span>
       </Button>
     </RoughBox>
   )

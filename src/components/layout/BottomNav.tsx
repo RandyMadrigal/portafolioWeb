@@ -26,12 +26,6 @@ function Underline({ isActive }: { isActive: boolean }) {
 
 /**
  * Navegación fija abajo, solo en móvil. Desde `md` la sustituye la cabecera.
- *
- * Sustituye al menú de hamburguesa: tres destinos siempre a la vista y al
- * alcance del pulgar, en vez de dos toques y un panel que tapa la página.
- *
- * El `env(safe-area-inset-bottom)` deja sitio a la raya de inicio del iPhone;
- * solo tiene valor si `index.html` lleva `viewport-fit=cover`.
  */
 export function BottomNav() {
   return (

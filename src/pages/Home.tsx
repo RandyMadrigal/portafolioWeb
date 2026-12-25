@@ -127,6 +127,11 @@ function Home() {
                 <p className="font-daughter text-xl leading-relaxed">
                   {renderWithHighlight(PROFILE.heroDescription, PROFILE.heroHighlight)}
                 </p>
+
+                {/* Texto suelto, no `TechBadge` con logos: el hero ya tiene
+                    cuatro cosas compitiendo y esto viene a informar, no a
+                    llamar. Los logos siguen estando en «Habilidades». */}
+                <p className="font-daughter text-soft text-base">{PROFILE.heroStack.join(' · ')}</p>
                 {/* Una sola fila en móvil, con menos hueco: ver el comentario
                     de `shareRow` en Button sobre los dos píxeles que faltaban. */}
                 <div className="flex w-full gap-2 sm:flex-wrap sm:gap-3">

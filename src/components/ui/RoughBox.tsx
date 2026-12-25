@@ -66,8 +66,19 @@ export function RoughBox({
   const svgRef = useRoughShape(draw)
 
   return (
-    <div className={`relative ${variant === 'not-taken' ? 'opacity-45' : ''} ${className ?? ''}`}>
-      <svg ref={svgRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+    <div className={`relative ${className ?? ''}`}>
+      {/*
+        La opacidad va SOLO en el trazo, nunca en el contenedor: envolviendo
+        también al texto, el enlace "mira los proyectos de todas formas"
+        quedaba en 3.82 de contraste (medido), por debajo del 4.5 que pide la
+        WCAG. El camino descartado se ve apagado por su trazo tenue y su línea
+        discontinua, que es lo que significa; el texto no tiene por qué pagar.
+      */}
+      <svg
+        ref={svgRef}
+        className={`absolute inset-0 h-full w-full ${variant === 'not-taken' ? 'opacity-45' : ''}`}
+        aria-hidden="true"
+      />
       <div
         className={`font-daughter relative z-10 ${contentClassName ?? 'flex h-full items-center justify-center p-4 text-center'}`}
       >

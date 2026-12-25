@@ -1,22 +1,27 @@
 export const PROFILE = {
   name: 'Randy Madrigal',
-  /**
-   * La marca, no la persona. Va donde se firma el sitio —el logo y el pie— y
-   * nunca en lugar del nombre: quien llega a un portafolio compara lo que ve
-   * con el CV, GitHub y LinkedIn, y ahí tiene que leer «Randy Madrigal».
-   *
-   * Texto, no enlace: el dominio todavía no existe.
-   */
   brand: 'Rmadrigal.Dev',
   heroEyebrow: 'proceso: conocer a',
   heroDescription:
     'Desarrollador Full Stack. Transformo ideas en flujos claros y los convierto en aplicaciones funcionales.',
   heroHighlight: 'full stack',
+  /*
+   * Las cuatro que cuentan la historia completa de «full stack»: interfaz,
+   * lenguaje, servidor y base de datos. Va en el hero porque «Desarrollador
+   * Full Stack» dice el rol pero no las herramientas, y hasta ahora no se veía
+   * ni una sin bajar: quien te evalúa decide en dos segundos.
+   *
+   * **Escritas a mano, no sacadas de los proyectos como el filtro**, por dos
+   * razones. Es una afirmación profesional tuya, no un inventario de lo que
+   * usaste. Y derivarlas obligaría al hero a esperar a Supabase para pintar
+   * una línea de texto: un salto de layout en lo primero que se ve.
+   */
+  heroStack: ['React', 'TypeScript', 'Node.js', 'MongoDB'],
   heroPseudocode: {
     filename: 'inicio.pseudo',
     code: `si: necesitas una web entonces
-  diseñar(boceto)
-  construir(react, node)
+  diseñar
+  construir
   publicar
 fin: si
 devolver app.lista`,
@@ -42,26 +47,20 @@ devolver app.lista`,
       datos: ['MongoDB', 'Mongoose', 'PostgreSQL'],
       deploy: ['Vercel', 'Railway', 'Git'],
     },
-    /**
-     * Va aparte de `layers` porque no es una tecnología sino una frase: en el
-     * bloque de habilidades las capas se pintan como etiquetas y esto no.
-     */
     enfoque:
       'Cada solución es diseñada a medida, porque cada cliente y cada proyecto tienen necesidades diferentes.',
   },
   projectsPage: {
     intro: 'Elige una tecnología y sigue el flujo hasta los proyectos que la usan.',
     filterQuestion: '¿qué tecnología te interesa?',
-    filterOptions: ['React', 'TypeScript', 'Express', 'MongoDB'],
     notFoundHere: {
       question: '¿no está aquí?',
       text: 'Hay más repos públicos en GitHub. Mira el resto allí.',
+      cta: 'Ver GitHub',
     },
     /*
      * Solo los textos fijos de la sección. Los proyectos salen de Supabase:
-     * son los que no tienen marcada la casilla «Destacado» en el panel. Antes
-     * había aquí una lista escrita a mano que no enlazaba a ninguna parte y
-     * que no se podía cambiar sin tocar el código.
+     * son los que no tienen marcada la casilla «Destacado» en el panel.
      */
     practice: {
       title: 'Otros proyectos',
@@ -87,15 +86,17 @@ devolver app.lista`,
       end: 'publicar',
     },
   },
-  /** PENDIENTE: subir el CV a public/cv.pdf y poner aquí '/cv.pdf'. */
-  cvPath: null as string | null,
+  /**
+   * El CV, servido desde `public/`. El enlace de descarga aparece solo en el
+   * contacto de Inicio cuando esto no es `null` (ver 'Contacto' en CLAUDE.md).
+   */
+  cvPath: '/cv.pdf' as string | null,
   /**
    * La pantalla que sale cuando algo revienta de verdad (`ErrorBoundary`), no
    * cuando una dirección no existe: para eso está `notFound`.
    *
    * El texto no dice qué falló a propósito. El mensaje técnico va a la consola
-   * en desarrollo; a quien está mirando la página no le sirve de nada y solo
-   * consigue que parezca más grave de lo que es.
+   * en desarrollo.
    */
   error: {
     eyebrow: 'proceso: algo se rompió',
@@ -163,10 +164,10 @@ fin para`,
     },
   },
   contactQuestion: '¿tienes un proyecto en mente?',
-  /** Dice a dónde lleva el botón: el de WhatsApp es solo el icono. */
   contactText: 'Cuéntame qué necesitas  y vemos cómo puedo ayudarte.',
   contactLinks: {
     github: 'https://github.com/RandyMadrigal',
+    email: 'rmadrigal.dev@gmail.com',
   },
   whatsappMessage: 'Hola Randy, quiero contarte sobre un proyecto.',
 } as const

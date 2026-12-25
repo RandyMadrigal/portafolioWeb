@@ -1,14 +1,6 @@
 /**
  * Nombres canónicos de las tecnologías.
- *
- * Las etiquetas se escribían a mano en el panel y acabaron mezcladas:
- * `react` y `React`, `mongodb` y `mongoDB`. El filtro de `/proyectos` compara
- * sin distinguir mayúsculas, así que seguía funcionando, pero en pantalla se
- * veían tres estilos distintos.
- *
- * La lista parte de los nombres que ya usa `src/data/profile.ts` (el filtro y
- * las habilidades), para que la etiqueta de un proyecto y la del filtro se
- * escriban igual.
+
  */
 const NOMBRES_CANONICOS = [
   'React',
@@ -28,8 +20,6 @@ const NOMBRES_CANONICOS = [
   'Railway',
   'Resend',
   'Cloudinary',
-  // Añadidas al cargar los proyectos que faltaban. Sin ellas, la función
-  // capitaliza la primera letra y salen «Html», «Css» y «Bcrypt».
   'HTML',
   'CSS',
   'bcrypt',
@@ -70,4 +60,21 @@ export function nombreCanonico(tecnologia: string): string {
   if (conocido !== undefined) return conocido
 
   return limpio[0].toUpperCase() + limpio.slice(1)
+}
+
+/**
+ * Tecnologías que nunca se ofrecen como filtro, aunque los proyectos las usen.
+ *
+ * No es una lista de lo que se incluye —esa envejecería sola, que es justo el
+ * problema que el filtro derivado viene a resolver— sino de lo que se descarta.
+ * `HTML` y `CSS` están en casi todo y no separan nada; `Vercel` y `Render` son
+ * dónde se despliega, no con qué está hecho. Nadie busca un portafolio
+ * filtrando por «HTML», y estas cuatro seguirán siendo malos filtros dentro de
+ * un año: por eso esta lista sí se puede fijar sin que caduque.
+ */
+const NO_FILTRABLES = new Set(['html', 'css', 'vercel', 'render'])
+
+/** Si la tecnología sirve para filtrar proyectos. Ver [NO_FILTRABLES]. */
+export function esFiltrable(tecnologia: string): boolean {
+  return !NO_FILTRABLES.has(tecnologia.toLowerCase())
 }

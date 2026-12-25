@@ -1,14 +1,5 @@
 /**
- * Cuántas casillas pinta cada esqueleto, recordando lo que había la última vez.
- *
- * Antes era una constante por sección, medida a mano contra los proyectos de
- * ese día. Envejecía en silencio: marcar un cuarto proyecto como destacado
- * dejaba el esqueleto en tres y la página daba un salto al llegar los datos,
- * sin que nada lo avisara. El número vive ahora en el navegador y se corrige
- * solo en cuanto los datos llegan una vez.
- *
- * Se guarda en localStorage y no solo en la caché de TanStack Query porque la
- * caché se vacía al recargar, que es justo cuando se ve el esqueleto.
+ * Cuántas casillas pinta cada esqueleto
  */
 export type ListaDeProyectos = 'destacados' | 'otros' | 'panel'
 

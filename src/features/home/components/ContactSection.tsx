@@ -1,5 +1,3 @@
-import { Button } from '../../../components/ui/Button'
-import { WhatsappIcon } from '../../../components/ui/WhatsappIcon'
 import { DrawOnView } from '../../../components/ui/DrawOnView'
 import { RoughArrow } from '../../../components/ui/RoughArrow'
 import { RoughBox } from '../../../components/ui/RoughBox'
@@ -7,10 +5,9 @@ import { RoughDiamond } from '../../../components/ui/RoughDiamond'
 import { RoughOval } from '../../../components/ui/RoughOval'
 import { PROFILE } from '../../../data/profile'
 import { useInView } from '../../../hooks/useInView'
-import { getWhatsappUrl } from '../../../lib/whatsapp'
+import { ContactLinks } from './ContactLinks'
 
 export function ContactSection() {
-  const whatsappUrl = getWhatsappUrl(PROFILE.whatsappMessage)
   const { ref, isInView } = useInView<HTMLElement>()
 
   return (
@@ -44,35 +41,11 @@ export function ContactSection() {
           className="h-auto w-full"
           contentClassName="flex flex-col items-center gap-4 p-6 text-center"
         >
-          <h2 className="font-marker text-3xl">Escríbeme</h2>
+          <h2 className="font-marker text-3xl">Contáctame</h2>
 
           <p className="font-daughter text-lg">{PROFILE.contactText}</p>
 
-          <div className="font-daughter flex flex-wrap items-center justify-center gap-6 text-base">
-            <a
-              href={PROFILE.contactLinks.github}
-              target="_blank"
-              rel="noreferrer"
-              className="decoration-red focus-ring underline underline-offset-4"
-            >
-              GitHub
-            </a>
-
-            {whatsappUrl ? (
-              <Button
-                id="contact-whatsapp"
-                variant="secondary"
-                href={whatsappUrl}
-                ariaLabel="Escribir por WhatsApp"
-              >
-                <WhatsappIcon className="h-8 w-8" />
-              </Button>
-            ) : (
-              <p className="font-daughter text-soft text-sm">
-                (pendiente: falta configurar VITE_WHATSAPP_NUMBER)
-              </p>
-            )}
-          </div>
+          <ContactLinks />
         </RoughBox>
       </DrawOnView>
 

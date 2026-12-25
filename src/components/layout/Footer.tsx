@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { PROFILE } from '../../data/profile'
+import { NAV_LINKS } from './nav-links'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -12,25 +13,18 @@ export function Footer() {
         </p>
         {/* En móvil estos enlaces ya están siempre a la vista, en BottomNav. */}
         <nav className="hidden gap-4 md:flex" aria-label="Pie de página">
-          <NavLink
-            to="/"
-            end
-            className="font-daughter decoration-red focus-ring flex min-h-11 items-center underline underline-offset-4"
-          >
-            Inicio
-          </NavLink>
-          <NavLink
-            to="/proyectos"
-            className="font-daughter decoration-red focus-ring flex min-h-11 items-center underline underline-offset-4"
-          >
-            Proyectos
-          </NavLink>
-          <NavLink
-            to="/sobre-mi"
-            className="font-daughter decoration-red focus-ring flex min-h-11 items-center underline underline-offset-4"
-          >
-            Sobre mí
-          </NavLink>
+          {/* La misma lista que la cabecera y la barra de abajo: tres copias a
+              mano eran tres sitios donde olvidarse de una página nueva. */}
+          {NAV_LINKS.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.to === '/'}
+              className="font-daughter decoration-red focus-ring flex min-h-11 min-w-11 items-center justify-center underline underline-offset-4"
+            >
+              {link.label}
+            </NavLink>
+          ))}
         </nav>
       </div>
     </footer>

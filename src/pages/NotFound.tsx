@@ -18,7 +18,7 @@ function NotFound() {
     <div className="flex flex-col gap-8 xl:flex-row xl:items-start xl:gap-6">
       {/* noIndex: una dirección que no existe no debe salir en Google. Sin
           esto Google la indexaría igual, porque el servidor responde 200 con
-          el mismo index.html que el resto (es una SPA, no hay 404 de verdad). */}
+          el mismo index.html que el resto. */}
       <Seo
         titulo="Página no encontrada — Randy Madrigal"
         descripcion="Esta página no existe o cambió de lugar. Vuelve al inicio o mira los proyectos."

@@ -11,9 +11,6 @@ export type NavIconShape = 'oval' | 'box' | 'face'
  * Los iconos de la barra de abajo son las mismas formas del diagrama: el óvalo
  * es el inicio, la caja un proceso y la cara la persona. Así la barra habla el
  * idioma del sitio en vez de traer iconos de otra familia visual.
- *
- * `roughness` más bajo que el resto del sitio: a 24 px de alto, el temblor
- * normal convierte el óvalo en una mancha.
  */
 export function NavIcon({ shape }: { shape: NavIconShape }) {
   const seed = useMemo(() => seedFromId(`nav-${shape}`), [shape])

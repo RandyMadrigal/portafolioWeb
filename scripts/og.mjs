@@ -3,11 +3,6 @@
  * sitio, capturando `scripts/og.html` con Chrome.
  *
  *   npm run og
- *
- * Se hace con un script y no con un comando suelto porque Chrome en Windows
- * necesita las DOS rutas absolutas: con `scripts/og.html` cree que es un
- * dominio y falla con ERR_NAME_NOT_RESOLVED, y con `./scripts/og.html`, con
- * ERR_INVALID_URL. Aquí se resuelven solas.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'

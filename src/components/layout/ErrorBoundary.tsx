@@ -17,18 +17,11 @@ interface ErrorBoundaryState {
  * pista de qué pasó.
  *
  * Es una clase porque **React no ofrece otra forma**: `getDerivedStateFromError`
- * y `componentDidCatch` no tienen equivalente en hooks, ni siquiera en React 19.
- * No es código heredado; no lo "modernices" a función.
+ * y `componentDidCatch` no tienen equivalente en hooks
  *
  * **Lo que NO atrapa**, y conviene saberlo antes de confiarse: errores dentro de
  * un manejador de eventos (un `onClick`), código asíncrono (`setTimeout`, una
- * promesa suelta) y lo que falle al renderizar en el servidor. Aquí no hay
- * servidor, y los fallos de red de las consultas los maneja TanStack Query con
- * sus propios estados de error, así que lo que queda para esto son los errores
- * de render: justamente los que dejan la pantalla vacía.
- *
- * Tampoco se resetea solo: una vez en estado de error, ahí se queda hasta que se
- * desmonte. Por eso el botón de `ErrorFallback` recarga en vez de navegar.
+ * promesa suelta) y lo que falle al renderizar en el servidor.
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   override state: ErrorBoundaryState = { hayError: false }
@@ -39,12 +32,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
     /*
-     * En desarrollo, el error completo con el árbol de componentes: es la única
-     * copia que queda, porque el fallback no enseña nada técnico a propósito.
+     * En desarrollo, el error completo con el árbol de componentes, porque el
+     * fallback no enseña nada técnico a propósito.
      *
-     * En producción no se registra nada. Es el hueco que taparía Sentry el día
-     * que se monte (ver «Manejo de errores por capas» en CLAUDE.md): hoy, si a
-     * alguien le revienta la página, nadie se entera.
+     * En producción este método no registra nada, pero **React sí**: desde la
+     * 19 manda a `console.error` todo lo que atrapa un boundary, salvo que se
+     * le pase `onCaughtError` a `createRoot`. Comprobado sobre el build de
+     * producción (25 dic 2026): el error sale en la consola con el stack
+     * minificado, sin pasar por aquí.
+     *
+     * Sí queda registro, pero muere en el navegador de quien tuvo el
+     * fallo: no llega a ningún sitio que podamos mirar. Ese es el hueco que
+     * taparía Sentry.
      */
     if (import.meta.env.DEV) {
       console.error('ErrorBoundary atrapó un error de render:', error, info.componentStack)

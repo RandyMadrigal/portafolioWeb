@@ -8,6 +8,8 @@ import { contarProyectos, resumenSeleccion } from '../lib/tech-filter'
 import { TechCheckboxes } from './TechCheckboxes'
 
 interface MobileTechFilterProps {
+  /** Las tecnologías que se ofrecen, ya ordenadas. Salen de los proyectos. */
+  opciones: string[]
   selected: string[]
   onChange: (selected: string[]) => void
   /** Cuántos proyectos deja ver el filtro, o undefined mientras cargan. */
@@ -16,7 +18,13 @@ interface MobileTechFilterProps {
 }
 
 /** El filtro de /proyectos en móvil: una línea en la página y las casillas en una hoja. */
-export function MobileTechFilter({ selected, onChange, count, total }: MobileTechFilterProps) {
+export function MobileTechFilter({
+  opciones,
+  selected,
+  onChange,
+  count,
+  total,
+}: MobileTechFilterProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -55,7 +63,12 @@ export function MobileTechFilter({ selected, onChange, count, total }: MobileTec
         title={PROFILE.projectsPage.filterQuestion}
         onClose={() => setIsOpen(false)}
       >
-        <TechCheckboxes idPrefix="sheet-filter" selected={selected} onChange={onChange} />
+        <TechCheckboxes
+          idPrefix="sheet-filter"
+          opciones={opciones}
+          selected={selected}
+          onChange={onChange}
+        />
         <Button id="projects-sheet-apply" onClick={() => setIsOpen(false)} className="w-full">
           {count === undefined ? 'Ver proyectos' : `Ver ${contarProyectos(count)}`}
         </Button>

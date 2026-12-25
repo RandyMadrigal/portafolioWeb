@@ -2,25 +2,9 @@
 <!--
   La imagen que se ve al compartir el enlace del sitio (public/og.png).
 
-  Es un archivo de trabajo, NO se publica: no lo copia Vercel (solo copia
-  public/) y nada del sitio lo enlaza. Está en el repo para poder rehacer la
-  imagen cuando cambie el texto, en vez de tener un PNG que nadie sabe de
-  dónde salió.
-
-  Usa los mismos tokens y el mismo Rough.js que el sitio, con `seed` fijo:
-  el trazo sale idéntico cada vez.
-
   Para regenerarla, desde la raíz del proyecto:
 
     npm run og
-
-  Va por un script (scripts/og.mjs) y no por un comando suelto porque Chrome
-  en Windows necesita las dos rutas absolutas, la del HTML y la del PNG: con
-  una ruta relativa cree que es un dominio y falla.
-
-  Tiene que salir de 1200x630 exactos: es la medida que esperan WhatsApp,
-  LinkedIn y los demás, y el script lo comprueba. Conviene que pese poco:
-  WhatsApp deja de previsualizar imágenes de más de 300 KB. La de hoy pesa 75.
 -->
 <html lang="es">
   <head>

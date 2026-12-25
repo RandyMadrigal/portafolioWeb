@@ -2,8 +2,7 @@ import { useEffect } from 'react'
 
 /**
  * Avisa antes de cerrar o recargar la pestaña cuando quedan cambios sin
- * guardar. El navegador enseña su propio aviso; el texto no se puede cambiar
- * desde hace años, así que no se intenta.
+ * guardar. El navegador enseña su propio aviso.
  *
  * Solo cubre salir del sitio: cerrar la pestaña, recargar o escribir otra
  * dirección. **No cubre pulsar un enlace del panel**, porque React Router

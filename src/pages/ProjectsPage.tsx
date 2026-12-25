@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Seo } from '../components/layout/Seo'
 import { Button } from '../components/ui/Button'
@@ -13,9 +13,12 @@ import { MoreOnGithub } from '../features/projects/components/MoreOnGithub'
 import { PracticeProjectsSection } from '../features/projects/components/PracticeProjectsSection'
 import { ProjectCard } from '../features/projects/components/ProjectCard'
 import { ProjectCardSkeleton } from '../features/projects/components/ProjectCardSkeleton'
-import { TechCheckboxes } from '../features/projects/components/TechCheckboxes'
+import {
+  TechCheckboxes,
+  TechCheckboxesSkeleton,
+} from '../features/projects/components/TechCheckboxes'
 import { useProjects } from '../features/projects/hooks/useProjects'
-import { filtrarPorTecnologia } from '../features/projects/lib/tech-filter'
+import { filtrarPorTecnologia, opcionesDeFiltro } from '../features/projects/lib/tech-filter'
 import { useConteoProyectos } from '../hooks/useConteoProyectos'
 import { useInView } from '../hooks/useInView'
 
@@ -23,6 +26,13 @@ function ProjectsPage() {
   const [selectedTechs, setSelectedTechs] = useState<string[]>([])
   const { data: projects, isLoading, isError, refetch } = useProjects()
   const { ref, isInView } = useInView<HTMLElement>()
+
+  /*
+   * Las tecnologías del filtro salen de los propios proyectos, no de una lista
+   * a mano: así un stack nuevo aparece solo y uno que ya no usas desaparece.
+   * Se recalcula solo cuando cambian los proyectos, no en cada tecla.
+   */
+  const opciones = useMemo(() => opcionesDeFiltro(projects ?? []), [projects])
 
   const filteredProjects = projects && filtrarPorTecnologia(projects, selectedTechs)
 
@@ -59,9 +69,6 @@ function ProjectsPage() {
       >
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
           <div className="flex flex-col items-start gap-4 lg:w-1/2">
-            {/* El enlace envuelve al óvalo para que el área táctil sea la forma
-                entera (44 px). En móvil no está: la barra de abajo ya lleva a
-                Inicio y siempre a la vista. */}
             <Link to="/" className="focus-ring hidden md:inline-block">
               <RoughOval id="projects-start" className="h-16 w-32">
                 inicio
@@ -80,14 +87,20 @@ function ProjectsPage() {
               {PROFILE.projectsPage.filterQuestion}
             </RoughDiamond>
 
-            <TechCheckboxes
-              idPrefix="filter"
-              selected={selectedTechs}
-              onChange={setSelectedTechs}
-            />
+            {isLoading ? (
+              <TechCheckboxesSkeleton />
+            ) : (
+              <TechCheckboxes
+                idPrefix="filter"
+                opciones={opciones}
+                selected={selectedTechs}
+                onChange={setSelectedTechs}
+              />
+            )}
           </div>
 
           <MobileTechFilter
+            opciones={opciones}
             selected={selectedTechs}
             onChange={setSelectedTechs}
             count={filteredProjects?.length}
@@ -107,16 +120,7 @@ function ProjectsPage() {
           {isLoading && (
             <>
               {Array.from({ length: cuantosDestacados }).map((_, index) => (
-                <ProjectCardSkeleton
-                  key={index}
-                  index={index}
-                  /* Medido con los tres destacados de hoy: las etiquetas ocupan dos
-                     filas en las dos primeras, y una sola en why?, que tiene cuatro
-                     tecnologías. Esto sí depende de QUÉ proyectos hay, no de cuántos,
-                     así que sigue siendo una medida que envejece. Son 32 px, frente a
-                     los ~400 de una fila entera que arregla el conteo de arriba. */
-                  masAlta={index <= 1}
-                />
+                <ProjectCardSkeleton key={index} index={index} masAlta={index <= 1} />
               ))}
               <output className="sr-only">Cargando los proyectos…</output>
             </>

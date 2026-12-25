@@ -27,11 +27,6 @@ import {
  * (CC0). Las claves son los nombres canónicos de `technologies.ts`: si añades
  * uno allí, añádelo aquí o su etiqueta saldrá sin logo, que es una caída
  * prevista y no un error.
- *
- * `Motion` usa el logo de Framer porque antes se llamaba Framer Motion y
- * `simple-icons` no trae el nuevo. `bcrypt`, `Resend`, `Cloudinary` y
- * `Railway` se quedan sin logo a propósito: o no están, o su marca es un
- * cuadrado negro que no se distingue del resto.
  */
 const LOGOS: Record<string, SimpleIcon> = {
   React: siReact,

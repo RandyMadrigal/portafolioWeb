@@ -7,9 +7,6 @@ import { iconoDeTecnologia } from '../../lib/tech-icons'
  * Es una pastilla de CSS y no una forma de Rough.js: estos son logos reales y
  * dibujarlos a mano los haría irreconocibles. Para las etiquetas dibujadas del
  * resto del sitio está `Tag`.
- *
- * Normaliza el nombre al pintarlo, igual que `Tag`, para que se vean iguales
- * aunque en la base de datos haya filas con otra forma de escribirlas.
  */
 export function TechBadge({ children, className }: { children: string; className?: string }) {
   const nombre = nombreCanonico(children)

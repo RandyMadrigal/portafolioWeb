@@ -10,12 +10,6 @@ const UMBRAL = 600
 
 /**
  * Botón flotante para volver al principio de la página.
- *
- * Va abajo a la izquierda y no a la derecha, que es lo más común, porque la
- * derecha es donde caen la barra de scroll y el interruptor de tema.
- *
- * Solo aparece una vez que hay algo que desandar: puesto desde el principio
- * sería un botón que no hace nada y que tapa contenido.
  */
 export function BackToTopButton() {
   const [visible, setVisible] = useState(false)

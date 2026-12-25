@@ -10,10 +10,6 @@ interface BottomSheetProps {
 /**
  * Hoja que sube desde abajo, para opciones que en móvil no caben en la página.
  *
- * Usa <dialog> nativo por lo mismo que ConfirmDialog: el foco queda dentro,
- * Escape y el gesto «atrás» de Android la cierran, y al cerrar el foco vuelve
- * al botón que la abrió. `onClose` salta en todos esos casos, así que el estado
- * de quien la usa nunca se desfasa.
  */
 export function BottomSheet({ open, title, onClose, children }: BottomSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)

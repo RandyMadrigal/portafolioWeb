@@ -51,10 +51,7 @@ interface ToastProps {
 }
 
 /**
- * Aviso de una acción del panel. Es un componente tonto: no decide cuándo
- * aparece. Cada pantalla guarda su propio estado, y los avisos que tienen que
- * sobrevivir a una navegación (guardar y volver a la lista) viajan en el state
- * de React Router, no en un estado global.
+ * Aviso de una acción del panel.
  */
 export function Toast({
   variant = 'success',

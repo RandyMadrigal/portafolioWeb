@@ -6,12 +6,7 @@
  *
  * Recuerda que todo lo que lleva el prefijo VITE_ acaba dentro del bundle y
  * cualquiera puede leerlo: aquí solo va lo que es público por diseño.
- *
- * A diferencia del resto del proyecto, esto NO usa Zod. Son tres cadenas y una
- * expresión regular, y Zod pesa 78 KB sin comprimir. Como este archivo lo
- * importa la página de inicio, ese peso viajaba al navegador de cada visitante
- * para comprobar tres variables. El resto del proyecto sigue con Zod: ahí vale
- * la pena, y así queda solo en el paquete del panel.
+
  */
 const SECRET_KEY_PREFIX = 'sb_secret_'
 
